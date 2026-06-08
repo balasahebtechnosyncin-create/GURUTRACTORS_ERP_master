@@ -1,0 +1,2356 @@
+﻿@using System.Security.Claims;
+@{
+
+    var role = User.FindFirstValue(ClaimTypes.Role);
+}
+<div class="container-fluid mt-2">
+    <div class="text-center">
+        <h3 class="mb-3">Ledger Master</h3>
+    </div>
+    <div class="card mb-4">
+        <div class="card-body ">
+            <div class="row">
+                <div class="col-md-6 ">
+                    <div class="input-group p-0 ">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" id="ledgerSearch" class="form-control" placeholder="Search ledger...">
+                    </div>
+                </div>
+                <div class="col-md-6 text-end">
+
+                    @if (ViewBag.BtnAuth != null)
+                    {
+                        <!-- Button Rendering Logic -->
+                        @foreach (var item in (List<Dictionary<string, object>>)ViewBag.BtnAuth)
+                        {
+                            var btnName = item["BtnName"]?.ToString().Trim();
+                            var btnauth = item["Auth"]?.ToString();
+                            var icon = item["Icon"]?.ToString();
+                            var ColorClass = item["ColorClass"]?.ToString();
+
+                            if (btnauth == "Y" && !string.IsNullOrEmpty(btnName))
+                            {
+                                switch (btnName)
+                                {
+                                    case "Save":
+                                        <button type="button" id="btnSave" data-action="create" data-item-id="" class="btn @ColorClass mb-1  me-2">
+                                            <i class="@icon"></i>
+                                            <span id="btnSaveText">@btnName</span>
+                                            <span id="btnSaveSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                                        </button>
+                                        break;
+                                    case "Delete":
+                                        <button type="button" id="btnDelete" data-action="create" data-item-id="" class="btn @ColorClass mb-1  me-2" style="display:none;">
+                                            <i class="@icon"></i>@btnName
+                                        </button>
+                                        break;
+                                    case "Reset":
+                                        <button type="reset" id="btnReset" class="btn @ColorClass mb-1   me-2">
+                                            <i class="@icon"></i> Reset
+                                        </button>
+                                        break;
+                                    default:
+                                        break;
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-primary" role="alert">
+
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mt-3">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-diagram-3"></i> Ledger Structure
+                </div>
+                <div class="card-body">
+                    <div id="ledgerTree" class="tree">
+                        <!-- Tree structure will be generated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card mt-3">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-list-ul"></i> Ledger Details</span>
+                    <span id="formModeBadge" class="badge bg-light text-dark">Add Mode</span>
+                </div>
+                <div class="card-body" id="ledgerDetailsForm">
+                    <form id="ledgerForm">
+                        <input type="hidden" id="ledgerID">
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="groupName" class="form-label">Ledger Name *</label>
+                                <input type="text" class="form-control" id="groupName" required>
+                                <div class="invalid-feedback">Please provide a Ledger name.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="parentLedger" class="form-label">Under</label>
+                                <select class="form-select" id="parentLedger">
+                                    <option value="0">-- Root Ledger --</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-3 mb-1">
+                                <label for="Postable" class="form-label">Ledger Type</label>
+                                <select class="form-select" id="Postable">
+                                    <option value="T">Group</option>
+                                    <option value="A">Ledger</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-2 mb-1">
+                                <label class="form-label ">Is Active</label>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="isActive" checked>
+                                    <label class="form-check-label" for="isActive"></label>
+                                </div>
+                            </div>
+                            <div class="col-md-2 mt-1 mb-1 Ledgerdiv">
+                                <label class="form-label">Control Account</label>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="ControlAcc">
+                                    <label class="form-check-label" for="ControlAcc"></label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2 mt-1 mb-1 Ledgerdiv">
+                                <label class="form-label">Cash Account</label>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="CashAcc">
+                                    <label class="form-check-label" for="CashAcc"></label>
+                                </div>
+                            </div>
+                            <div class="col-md-2 mt-1 mb-1 Ledgerdiv">
+                                <label class="form-label">Bank Account</label>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="BankAcc">
+                                    <label class="form-check-label" for="BankAcc"></label>
+                                </div>
+                            </div>
+                            @if (role == "A" || role == "D")
+                            {
+                                <div class="col-md-2 mt-1 mb-1 ">
+                                    <label class="form-label">Special</label>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="Auth">
+                                        <label class="form-check-label" for="Auth"></label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="card mt-3 otherdetails" style="display:none">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <div class="col-md-8 mb-1 ">
+                        <span><i class="bi bi-list-ul"></i> Other Details</span>
+                    </div>
+                    <div class="col-md-4 mb-1 align-content-end">
+                        <select class="form-select form-select-sm" id="LedgerType">
+                            <option value="">Select</option>
+                            <option value="C">Customer</option>
+                            <option value="S">Supplier</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body" id="ledgerDetailsForm">
+                    <div class="d-flex align-items-start">
+                        <div class="nav flex-column nav-pills me-3" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                            <button style="width:150px;" class="nav-link active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">General</button>
+                            <button style="width:150px;" class="nav-link" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">Address Info</button>
+                            <button style="width:150px;" class="nav-link" id="v-pills-messages-tab" data-bs-toggle="pill" data-bs-target="#v-pills-messages" type="button" role="tab" aria-controls="v-pills-messages" aria-selected="false">Payment Terms</button>
+                            <button style="width:150px;" class="nav-link" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Bank Info</button>
+                            <button style="width:150px;" class="nav-link" id="v-pills-accounting-tab" data-bs-toggle="pill" data-bs-target="#v-pills-accounting" type="button" role="tab" aria-controls="v-pills-accounting" aria-selected="false">Tax Details</button>
+                        </div>
+                        <div class="tab-content p-3 border rounded flex-grow-1" id="v-pills-tabContent">
+                            <!-- General Tab -->
+                            <div class="tab-pane fade show active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab" tabindex="0">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label for="Code" class="form-label">Code</label>
+                                        <input type="text" class="form-control" id="Code">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="MobileNo" class="form-label">Mobile</label>
+                                        <input type="text" class="form-control" id="MobileNo">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="Phone" class="form-label">Phone</label>
+                                        <input type="text" class="form-control" id="Phone">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="Email" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="Email">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="Website" class="form-label">Website</label>
+                                        <input type="text" class="form-control" id="Website">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="ContactPerson" class="form-label">Contact Person</label>
+                                        <input type="text" class="form-control" id="ContactPerson">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="CPMobileNumber" class="form-label">Contact Person Mo No</label>
+                                        <input type="number" class="form-control" id="CPMobileNumber">
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Address Info Tab -->
+                            <div class="tab-pane fade" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab" tabindex="0">
+                                <!-- Add this button to your table header section -->
+                                <div class="row mb-3">
+                                    <div class="col-12 d-flex justify-content-between">
+                                        <button type="button" class="btn btn-primary" id="addNewAddressBtn">
+                                            <i class="bi bi-plus-circle"></i> Add New Address
+                                        </button>
+                                        <button type="button" class="btn btn-success" id="addSameAsBillingBtn">
+                                            <i class="bi bi-files"></i> Add Same as Bill To
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- Address Table -->
+                                <div class="row mb-3">
+                                    <div class="col-12">
+                                        <div class="table-responsive">
+                                            <table class="table  table-hover" id="addressTable">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Type</th>
+                                                        <th>Address Id</th>
+                                                        <th>Address Line 1</th>
+                                                        <th>City</th>
+                                                        <th>State</th>
+                                                        <th>Postal Code</th>
+                                                        <th>Country</th>
+                                                        <th>GSTIN</th>
+                                                        <th hidden>GSTTYPE</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <!-- Address rows will be added here dynamically -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Address Form (Hidden by default) -->
+                                <div class="row g-3" id="addressFormContainer" style="display: none;">
+                                    <div class="col-12">
+                                        <h5 class="border-bottom pb-2">Add/Edit Address</h5>
+                                    </div>
+
+                                    <input type="hidden" id="addmainid">
+
+                                    <div class="col-md-6">
+
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="addressType" id="billToRadio" value="BillTo" checked>
+                                            <label class="form-check-label" for="billToRadio">
+                                                Bill To Address
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="addressType" id="shipToRadio" value="ShipTo">
+                                            <label class="form-check-label" for="shipToRadio">
+                                                Ship To Address
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="addisActive" checked>
+                                            <label class="form-check-label" for="addisActive">Is Active</label>
+                                        </div>
+                                        @*   <div class="form-check mb-3" id="sameAsBillingContainer" style="display: none;">
+                                                <input class="form-check-input" type="checkbox" id="SameAsBilling">
+                                                <label class="form-check-label" for="SameAsBilling">
+                                                    Same as Billing Address
+                                                </label>
+                                            </div> *@
+                                    </div>
+
+                                    <div class="col-12">
+                                        <div class="row g-2">
+                                            <div class="col-12">
+                                                <label for="AddId" class="form-label">Address Id</label>
+                                                <input type="text" class="form-control" id="AddId">
+                                            </div>
+                                            <div class="col-6">
+                                                <label for="Address1" class="form-label">Address Line 1</label>
+                                                <input type="text" class="form-control" id="Address1">
+                                            </div>
+                                            <div class="col-6">
+                                                <label for="Address2" class="form-label">Address Line 2</label>
+                                                <input type="text" class="form-control" id="Address2">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="City" class="form-label">City</label>
+                                                <input type="text" class="form-control" id="City">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="PostalCode" class="form-label">Pin Code</label>
+                                                <input type="text" class="form-control" id="PinCode">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="ADDGSTIN" class="form-label">ADDGSTIN</label>
+                                                <input type="text" class="form-control" id="ADDGSTIN">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="ADDGSTINTYP" class="form-label">GST Type</label>
+                                                <select class="form-select" id="ADDGSTINTYP">
+                                                    <option value="">Select</option>
+                                                    <option>Casual Taxable Person</option>
+                                                    <option>Composition Levy</option>
+                                                    <option>Government Department or PSU</option>
+                                                    <option>Non Resident Taxable Person</option>
+                                                    <option>Regular/TDS/ISD</option>
+                                                    <option>UN Agency or Embassy</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="Country" class="form-label">Country</label>
+                                                <select class="form-select Country" id="Country"></select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="State" class="form-label">State/Province</label>
+                                                <select class="form-select State" id="State"></select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 text-end mt-3">
+                                        <button type="button" class="btn btn-outline-secondary me-2" id="cancelAddressBtn">
+                                            Cancel
+                                        </button>
+                                        <button type="button" class="btn btn-primary" id="saveAddressBtn">
+                                            Save Address
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Payment Terms Tab -->
+                            <div class="tab-pane fade" id="v-pills-messages" role="tabpanel" aria-labelledby="v-pills-messages-tab" tabindex="0">
+                                <div class="row g-3">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="PaymentTerms" class="form-label">Credit Days</label>
+                                        <div class="input-group">
+                                            <select class="form-select" id="PaymentTerms">
+                                                <option selected>Select Terms</option>
+                                            </select>
+                                            <button class="btn btn-primary" type="button" id="ap" data-bs-target='#paymentTermsModal' data-bs-toggle='modal'><i class="bi bi-plus"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="CreditLimit" class="form-label">Credit Limit</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-currency-rupee"></i></span>
+                                            <input type="number" class="form-control" id="CreditLimit">
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                            <div class="modal fade" id="paymentTermsModal" aria-hidden="true" aria-labelledby="paymentTermsModalLabel" tabindex="-1">
+                                <div class="modal-dialog modal-dialog-centered modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary text-white">
+                                            <h1 class="modal-title fs-5" id="paymentTermsModalLabel">Payment Terms Master</h1>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="row mb-3">
+                                                <div class="col-md-6">
+
+                                                </div>
+                                                <div class="col-md-6 text-end">
+                                                    <button class="btn btn-success" id="addNewTermBtn">
+                                                        <i class="bi bi-plus-circle"></i> Add New Term
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <!-- List View -->
+                                            <div class="table-responsive" id="termsListView">
+                                                <table class="table table-striped table-hover">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>#</th>
+                                                            <th>Term Name</th>
+                                                            <th>Credit Days</th>
+                                                            <th>Status</th>
+                                                            <th>Actions</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+
+                                            <!-- Add/Edit Form (hidden by default) -->
+                                            <div class="card d-none" id="termFormContainer">
+                                                <div class="card-body">
+                                                    <form id="paymentTermForm">
+                                                        <input type="hidden" id="termId">
+                                                        <div class="row mb-3">
+                                                            <div class="col-md-6">
+                                                                <label for="termName" class="form-label">Term Name</label>
+                                                                <input type="text" class="form-control" id="termName" required>
+                                                            </div>
+                                                            <div class="col-md-6">
+                                                                <label for="creditDays" class="form-label">Credit Days</label>
+                                                                <input type="number" class="form-control" id="creditDays" min="0" required>
+                                                            </div>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label for="termDescription" class="form-label">Description</label>
+                                                            <textarea class="form-control" id="termDescription" rows="2"></textarea>
+                                                        </div>
+                                                        <div class="mb-3 form-check">
+                                                            <input type="checkbox" class="form-check-input" id="isActiveterm" checked>
+                                                            <label class="form-check-label" for="isActive">Active</label>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <div class="d-flex justify-content-between w-100">
+                                                <button type="button" class="btn btn-secondary" id="cancelFormBtn" style="display: none;">
+                                                    Cancel
+                                                </button>
+                                                <div>
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                    <button type="button" class="btn btn-primary" id="saveTermBtn" style="display: none;">
+                                                        Save Changes
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Banking Tab -->
+                            <div class="tab-pane fade show " id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab" tabindex="0">
+                                <div class="card">
+                                    <div class="card-header bg-white border-bottom-0 py-3">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <h5 class="mb-0">Bank Accounts</h5>
+                                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addBankModal">
+                                                <i class="fas fa-plus me-2"></i>Add Bank Account
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover align-middle" id="bankAccountsTable">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Bank Name</th>
+                                                        <th>Account Name</th>
+                                                        <th>Account Number</th>
+                                                        <th>IFSC Code</th>
+                                                        <th>UPI ID</th>
+                                                        <th>Status</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <!-- Data will be loaded here dynamically -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Add/Edit Bank Account Modal -->
+                            <div class="modal fade" id="addBankModal" tabindex="-1" aria-labelledby="addBankModalLabel" aria-hidden="true">
+                                <div class="modal-dialog modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-light">
+                                            <h5 class="modal-title" id="addBankModalLabel">Add Bank Account</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <form id="bankAccountForm">
+                                                <input type="hidden" id="BankID" name="BankID" value="">
+                                                <div class="row g-3">
+                                                    <div class="col-md-6">
+                                                        <label for="BankName" class="form-label">Bank Name <span class="text-danger">*</span></label>
+                                                        <select class="form-select" id="BankName" name="BankName" required>
+                                                            <option selected value="">Select Bank</option>
+                                                            <!-- Banks will be loaded dynamically -->
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label for="BankAcctName" class="form-label">Beneficiary Name <span class="text-danger">*</span></label>
+                                                        <input type="text" class="form-control" id="BankAcctName" name="BankAcctName" required>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label for="BankAcctNo" class="form-label">Account Number <span class="text-danger">*</span></label>
+                                                        <input type="text" class="form-control" id="BankAcctNo" name="BankAcctNo" required>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label for="IFSCCode" class="form-label">IFSC Code <span class="text-danger">*</span></label>
+                                                        <input type="text" class="form-control" id="IFSCCode" name="IFSCCode" required>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label for="UPIID" class="form-label">UPI ID</label>
+                                                        <input type="text" class="form-control" id="UPIID" name="UPIID">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label for="IsActive" class="form-label">Status</label>
+                                                        <select class="form-select" id="IsActive" name="IsActive">
+                                                            <option value="1" selected>Active</option>
+                                                            <option value="0">Inactive</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                        <div class="modal-footer bg-light">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <button type="button" class="btn btn-primary" id="saveBankBtn">Save Changes</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <!-- Accounting Tab -->
+                            <div class="tab-pane fade" id="v-pills-accounting" role="tabpanel" aria-labelledby="v-pills-settings-tab" tabindex="0">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label for="GSTIN" class="form-label">GSTIN</label>
+                                        <input type="text" class="form-control" id="GSTIN">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="GSTINTYP" class="form-label">GST Type</label>
+                                        <select class="form-select" id="GSTINTYP">
+                                            <option value="">Select</option>
+                                            <option>Casual Taxable Person</option>
+                                            <option>Composition Levy</option>
+                                            <option>Government Department or PSU</option>
+                                            <option>Non Resident Taxable Person</option>
+                                            <option>Regular/TDS/ISD</option>
+                                            <option>UN Agency or Embassy</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="PAN" class="form-label">PAN</label>
+                                        <input type="text" class="form-control" maxlength="10" id="PAN">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="TDSApplicable" class="form-label">TDS Applicable</label>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="TDSApplicable">
+                                            <label class="form-check-label" for="TDSApplicable"></label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 TDSApplicablediv" style="display:none">
+                                        <label for="AssesseeTyp" class="form-label">Assessee Type</label>
+                                        <select class="form-select" id="AssesseeTyp">
+                                            <option value="">Select</option>
+                                            <option value="C">Company</option>
+                                            <option value="O">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 TDSApplicablediv" style="display:none">
+                                        <label for="TDSCode" class="form-label">TDS Code</label>
+                                        <select class="form-select" id="TDSCode">
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        //Ledger
+        {
+            // Cached DOM elements
+            const $ledgerTree = $('#ledgerTree');
+            const $ledgerForm = $('#ledgerForm');
+            const $groupName = $('#groupName');
+            const $btnSave = $('#btnSave');
+            const $btnSaveSpinner = $('#btnSaveSpinner');
+            const $btnDelete = $('#btnDelete');
+            const $parentLedger = $('#parentLedger');
+            // Application state
+            const state = {
+                ledgerData: [],
+                currentLedger: null,
+                formMode: 'add',
+                isLoading: false,
+                dirtyLedgers: new Set(), // Track IDs of modified ledgers
+                newLedgers: new Set()    // Track IDs of new ledgers
+            };
+            // Initialize application
+            function init() {
+                    bindEvents();
+                    loadData();
+            }
+            init();
+            // Load data from server
+            function loadData() {
+                state.isLoading = true;
+                showLoadingState();
+
+                // Clear dirty flags when loading fresh data
+                state.dirtyLedgers.clear();
+                state.newLedgers.clear();
+
+                $.ajax({
+                    type: "GET",
+                    url: '@Url.Action("GETLEDGER", "Master")',
+                    contentType: "application/json; charset=utf-8",
+                    cache: false,
+                    success: function (data) {
+                        if (data && data.length) {
+                            state.ledgerData = data.map(ledger => ({
+                                ...ledger,
+                                ID: String(ledger.ID),
+                                BaseID: String(ledger.BaseID)
+                            }));
+                            var role = "@role"
+                            if (role !== "A" && role !== "D") {
+                                    state.ledgerData = state.ledgerData.filter(l => l.Auth !== "Y");
+                            }
+                            renderLedgerTree();
+                            populateParentLedgerOptions();
+                        }
+                        resetForm();
+                    },
+                    error: function(xhr) {
+                        const errorMessage = xhr.responseText || "Failed to load ledger data";
+                        Notify('error', errorMessage, '');
+                    },
+                    complete: function() {
+                        state.isLoading = false;
+                        hideLoadingState();
+                    }
+                });
+            }
+            // Save only changed data to server
+            function saveData() {
+                    if (state.dirtyLedgers.size === 0) return;
+
+                    state.isLoading = true;
+                    $btnSave.prop('disabled', true);
+                    $btnSaveSpinner.removeClass('d-none');
+
+                    // Get only changed/new ledgers
+                    var changedLedgers = state.ledgerData.filter(ledger =>
+                        state.dirtyLedgers.has(ledger.ID)
+                    ).map(ledger => ({
+                        ...ledger,
+                        IsNew: state.newLedgers.has(ledger.ID) // Mark new ledgers for backend
+                    }));
+                    changedLedgers[0].ID =$("#ledgerID").val() ||null;
+                    changedLedgers[0].Code =$("#Code").val() || null;
+                    changedLedgers[0].PhoneNo =$("#Phone").val();
+                    changedLedgers[0].MobileNo =$("#MobileNo").val() || null;
+                    changedLedgers[0].Email =$("#Email").val() || null;
+                    changedLedgers[0].WebSite =$("#Website").val() || null;
+                    changedLedgers[0].ContPer =$("#ContactPerson").val() || null;
+                    changedLedgers[0].ContMobiNo =$("#CPMobileNumber").val() || null;
+
+                    changedLedgers[0].CredID =$("#PaymentTerms").val() || null;
+                    changedLedgers[0].CredAmt =$("#CreditLimit").val() || null;
+
+                    changedLedgers[0].GSTIN =$("#GSTIN").val() || null;
+                    changedLedgers[0].GSTINTYP =$("#GSTINTYP").val() || null;
+                    changedLedgers[0].PANNO =$("#PAN").val() || null;
+                    changedLedgers[0].TDSApplicable = $("#TDSApplicable").is(":checked") ? "Y" : "N";
+                    changedLedgers[0].CashAcc = $("#CashAcc").is(":checked") ? "Y" : "N";
+                    changedLedgers[0].ControlAcc = $("#ControlAcc").is(":checked") ? "Y" : "N";
+                    changedLedgers[0].Auth = $("#Auth").is(":checked") ? "Y" : "N";
+
+
+                    changedLedgers[0].AssesseeTyp =$("#AssesseeTyp").val() || null;
+                    changedLedgers[0].TDSID = $("#TDSCode").val() || null;
+
+
+                    var Address = [];
+                    var BankInfo = [];
+                   if ($("#LedgerType").val() == "C" || $("#LedgerType").val() == "S"){
+                            $("#addressTable tbody tr").each(function(){
+                                var row=$(this);
+                                var Addressid =row.find(".addid").text()
+                                var mainid= row.data('id').toString()
+                                if(row.data('flag')=="N"){
+                                    mainid= null
+                                }
+                                if(Addressid){
+                                    var obj ={
+                                          AddID:mainid,
+                                          AddressID:Addressid,
+                                          AdresType:row.find('.type').data('type'),
+                                          LedgerID:null,
+                                          Address1:row.find(".address1").text(),
+                                          Address2:row.find(".address2").text(),
+                                          City:row.find(".city").text(),
+                                          PinCode:row.find(".postalCode").text(),
+                                          Stat_Id:row.find(".stateid").text(),
+                                          Coun_Id:row.find(".countryid").text(),
+                                          GSTIN:row.find(".addgst").text(),
+                                          GSTINTYP:row.find(".addgsttype").text(),
+                                          IsActive:row.find(".isactive").text() ,
+                                    }
+                                    Address.push(obj)
+                                }
+                            })
+                            if (Address.length === 0) {
+                                Address.push({
+                                    AddID: null,
+                                    AddressID: "BILL TO",
+                                    AdresType: "B",
+                                    LedgerID: null,
+                                    Address1: "",
+                                    Address2: "",
+                                    City: "",
+                                    PinCode: "",
+                                    Stat_Id: $("#State").val(),
+                                    Coun_Id: $("#Country").val(),
+                                    GSTIN: "",
+                                    GSTINTYP: "",
+                                    IsActive: "A",
+                                });
+                                Address.push({
+                                    AddID: null,
+                                    AddressID: "SHIP TO",
+                                    AdresType: "S",
+                                    LedgerID: null,
+                                    Address1: "",
+                                    Address2: "",
+                                    City: "",
+                                    PinCode: "",
+                                    Stat_Id: $("#State").val(),
+                                    Coun_Id: $("#Country").val(),
+                                    GSTIN: "",
+                                    GSTINTYP: "",
+                                    IsActive: "A",
+                                });
+                            }
+                            $("#bankAccountsTable tbody tr").each(function(){
+                                var row=$(this);
+                                if(row.data('bank-id')!==""){
+                                    var obj ={
+                                          ID:row.data('id').toString() || null,
+                                          BankID:row.data('bank-id').toString() || null,
+                                          LedgerID:null,
+                                          BankAcctName:row.find(".BankAcctName").text(),
+                                          BankAcctNo:row.find(".BankAcctNo").text(),
+                                          IFSCCode:row.find(".IFSCCode").text(),
+                                          UPIID:row.find(".UPIID").text(),
+                                          IsActive:row.find(".IsActiveCell").text()=="Active"?"A":"I",
+                                    }
+                                    BankInfo.push(obj)
+                                }
+                            })
+                    }
+                    $.ajax({
+                        type: "POST",
+                        url: '@Url.Action("CREATELEDGER", "Master")',
+                        contentType: "application/json; charset=utf-8",
+                        data: JSON.stringify({
+                            Ledgers: changedLedgers,
+                            Address: Address,
+                             BankInfo: BankInfo
+                            }),
+                        success: function (data) {
+                            if (data.success) {
+                                Notify('success', data.message, '');
+                                // Clear dirty flags after successful save
+                                state.dirtyLedgers.clear();
+                                state.newLedgers.clear();
+                                $("#addressTable tbody").html("")
+                                $("#bankAccountsTable tbody").html("")
+                                $("#btnReset").click()
+
+                               //// If backend returns updated data, use it
+                               //if (data.updatedLedgers) {
+                               //    state.ledgerData = data.updatedLedgers.map(ledger => ({
+                               //        ...ledger,
+                               //        ID: String(ledger.ID),
+                               //        BaseID: String(ledger.BaseID)
+                               //    }));
+                               //    LoadAddress($("#ledgerID").val())
+                               //    loadBankAccounts($("#ledgerID").val())
+                               //    populateParentLedgerOptions();
+                               //}
+
+                            } else {
+                                Notify('error', data.message, '');
+                            }
+                        },
+                        error: function(xhr) {
+                            const errorMessage = xhr.responseText || "Failed to save ledger data";
+                            Notify('error', errorMessage, '');
+                        },
+                        complete: function() {
+                            state.isLoading = false;
+                            $btnSave.prop('disabled', false);
+                            $btnSaveSpinner.addClass('d-none');
+                        }
+                    });
+                }
+            // Render the ledger tree
+            function renderLedgerTree() {
+                $ledgerTree.empty();
+
+                const rootLedgers = state.ledgerData.filter(ledger => ledger.BaseID === "0");
+
+                if (rootLedgers.length === 0) {
+                    $ledgerTree.append('<div class="text-muted">No ledgers found. Add a new ledger to create one.</div>');
+                    return;
+                }
+
+                const $ul = $('<ul class="list-group list-group-flush"></ul>');
+                rootLedgers.forEach(ledger => $ul.append(createLedgerNode(ledger)));
+                $ledgerTree.append($ul);
+            }
+            // Create a single ledger node
+            function createLedgerNode(ledger) {
+                const children = state.ledgerData.filter(l => l.BaseID === ledger.ID);
+                const hasChildren = children.length > 0;
+                let color ='';
+                if(ledger.Postable=="A"){
+                   color='text-success'
+                }
+                const $li = $(`
+                    <li class="list-group-item tree-item" data-id="${ledger.ID}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                ${hasChildren ? '<i class="bi bi-caret-down-fill me-1 toggle-children"></i>' : ''}
+                                <span class="ledger-name ${color}">${ledger.GroupName}</span>
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-outline-primary edit-item" data-id="${ledger.ID}" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </li>
+                `);
+
+                if (hasChildren) {
+                    const $childrenUl = $('<ul class="list-group list-group-flush ms-4"></ul>');
+                    children.forEach(child => $childrenUl.append(createLedgerNode(child)));
+                    $li.append($childrenUl);
+                }
+
+                return $li;
+            }
+            // Populate parent ledger dropdown
+            function populateParentLedgerOptions() {
+                $parentLedger.empty().append('<option value="0">-- Root Ledger --</option>');
+
+                state.ledgerData.forEach(ledger => {
+                        if(ledger.Postable =="T"){
+                          if (state.formMode !== 'edit' || ledger.ID !== state.currentLedger?.ID   ) {
+                            if (!isChildOf(ledger.ID, state.currentLedger?.ID)) {
+                                $parentLedger.append(`<option value="${ledger.ID}">${ledger.GroupName}</option>`);
+                            }
+                        }
+                    }
+
+                });
+            }
+            // Check if ledger is child of another
+            function isChildOf(ledgerID, parentID) {
+                if (!parentID) return false;
+
+                const ledger = state.ledgerData.find(l => l.ID === ledgerID);
+                if (!ledger) return false;
+
+                if (ledger.BaseID === parentID) return true;
+                if (ledger.BaseID !== "0") return isChildOf(ledger.BaseID, parentID);
+
+                return false;
+            }
+            // Reset form to add mode
+            function resetForm() {
+                state.formMode = 'add';
+                state.currentLedger = null;
+
+                $ledgerForm[0].reset();
+                $('#ledgerID').val('');
+                $('#isActive').prop('checked', true);
+                $parentLedger.val('0');
+                $btnDelete.hide();
+
+                $('#formModeBadge')
+                    .text('Add Mode')
+                    .removeClass('bg-warning')
+                    .addClass('bg-light text-dark');
+
+                $('#btnSaveText').text('Save Ledger');
+                $('.otherdetails').hide();
+                $('.is-invalid').removeClass('is-invalid');
+                $("#Code").val("");
+                $("#Phone").val("");
+                $("#MobileNo").val("");
+                $("#Email").val("");
+                $("#Website").val("");
+                $("#ContactPerson").val("");
+                $("#CPMobileNumber").val("");
+                $("#PaymentTerms").val("");
+                $("#CreditLimit").val("");
+                $("#GSTIN").val("");
+                $("#GSTINTYP").val("");
+                $("#ledgerSearch").val("");
+                $("#PAN").val("");
+                $("#LedgerType").val("");
+                $("#TDSApplicable").prop("checked", false);
+                $("#ControlAcc").prop("checked", false);
+                $("#Auth").prop("checked", false);
+                $("#CashAcc").prop("checked", false);
+                $("#CashAcc").prop("disabled", false);
+                $("#ControlAcc").prop("disabled", false);
+                $("#Auth").prop("disabled", false);
+                $("#BankAcc").prop("disabled", false);
+
+                $("#AssesseeTyp").val("");
+                $("#TDSCode").val("");
+                $("#ledgerID").val("");
+                $(".TDSApplicablediv").hide();
+
+            }
+            // Load ledger into form for editing
+            function loadLedgerIntoForm(ledger) {
+
+                state.formMode = 'edit';
+                state.currentLedger = ledger;
+                $('#Postable').val(ledger.Postable);
+                $('#ledgerID').val(ledger.ID);
+                $("#LedgerType").val(ledger.LedgerType.trim());
+                $groupName.val(ledger.GroupName);
+                $('#isActive').prop('checked', ledger.IsActive === 'A' || ledger.IsActive === true);
+                $btnDelete.show();
+
+                $('#formModeBadge')
+                    .text('Edit Mode')
+                    .removeClass('bg-light text-dark')
+                    .addClass('bg-warning');
+
+                $('#btnSaveText').text('Update Ledger');
+
+                populateParentLedgerOptions();
+                $parentLedger.val(ledger.BaseID || '0');
+
+                scrollToForm();
+            }
+            function scrollToForm() {
+                $('html, body').animate({
+                    scrollTop: $('#ledgerDetailsForm').offset().top - 20
+                }, 300);
+            }
+            // Save ledger (add or update)
+            function saveLedger() {
+                const groupName = $groupName.val().trim();
+                if (!groupName) {
+                    $groupName.addClass('is-invalid');
+                    return false;
+                }
+                $groupName.removeClass('is-invalid');
+
+                const ledger = {
+                    ID: $('#ledgerID').val() || generateNewId(),
+                    GroupName: groupName,
+                    BaseID: $parentLedger.val() || '0',
+                    IsActive: $('#isActive').is(':checked') ? 'A' : 'I',
+                    ControlAcc: $('#ControlAcc').is(':checked') ? 'Y' : 'N',
+                    CashAcc: $('#CashAcc').is(':checked') ? 'Y' : 'N',
+                    BankAcc: $('#BankAcc').is(':checked') ? 'Y' : 'N',
+                    Auth: $('#Auth').is(':checked') ? 'Y' : 'N',
+
+
+                    Postable: $('#Postable').val(),
+                    LedgerType: $('#LedgerType').val()
+                };
+
+                if (state.formMode === 'add') {
+                    state.ledgerData.push(ledger);
+                    state.dirtyLedgers.add(ledger.ID);
+                    state.newLedgers.add(ledger.ID);
+                } else {
+                    const index = state.ledgerData.findIndex(l => l.ID === ledger.ID);
+                    if (index !== -1) {
+                        state.ledgerData[index] = ledger;
+                        state.dirtyLedgers.add(ledger.ID);
+                    }
+                }
+
+                saveData();
+                return true;
+            }
+            // Generate new ID
+            function generateNewId() {
+                const maxId = Math.max(...state.ledgerData.map(l => parseInt(l.ID, 10)), 0);
+                return String(maxId + 1);
+            }
+            // Delete ledger
+            function deleteLedger() {
+                if (!state.currentLedger) return;
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "You won't be able to revert this!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '@Url.Action("DELETELEDGER", "Master")',
+                            type: 'POST',
+                            data: { id: state.currentLedger.ID },
+                            beforeSend: function() {
+                                $('#btnDelete').prop('disabled', true)
+                                    .html('<i class="bi bi-hourglass"></i> Deleting...');
+                            },
+                            success: function(response) {
+                                if (response?.success) {
+                                    Notify('success', 'Success', response.message || 'Ledger deleted!');
+                                    state.ledgerData = state.ledgerData.filter(l =>
+                                        l.ID !== state.currentLedger.ID &&
+                                        l.BaseID !== state.currentLedger.ID
+                                    );
+
+                                    renderLedgerTree();
+                                    resetForm();
+                                } else {
+                                    Notify('warning', 'Warning', response?.message || 'Delete failed');
+                                }
+                            },
+                            error: function(xhr) {
+                                const errorMessage = xhr.responseJSON?.message ||
+                                    xhr.responseText || 'Error deleting ledger';
+                                Notify('error', 'Error', errorMessage);
+                            },
+                            complete: function() {
+                                $('#btnDelete').prop('disabled', false)
+                                    .html('<i class="bi bi-trash"></i> Delete');
+                            }
+                        });
+                    }
+                });
+            }
+            // Bind event handlers
+            function bindEvents() {
+                // Form events
+                $ledgerForm.on('submit', e => e.preventDefault() && saveLedger());
+                $('#btnReset').click(resetForm);
+                $('#btnReset').click(loadData);
+                $('#cancelBtn').click(resetForm);
+                $btnSave.click(saveLedger);
+                $btnDelete.click(deleteLedger);
+                // Tree events using delegation
+                $ledgerTree.on('click', '.edit-item', function(e) {
+                    e.stopPropagation();
+                    const ledger = state.ledgerData.find(l => l.ID === $(this).data('id').toString());
+                    if (ledger) loadLedgerIntoForm(ledger);
+                    if (ledger.ControlAccc == 'Y') {
+                        $("#ControlAcc").prop("checked", true);
+                    } else {
+                        $("#ControlAcc").prop("checked", false);
+                    }
+                    if (ledger.Auth == 'Y') {
+                        $("#Auth").prop("checked", true);
+                    } else {
+                        $("#Auth").prop("checked", false);
+                    }
+                    if (ledger.BankAcc == 'Y') {
+                        $("#BankAcc").prop("checked", true);
+                    } else {
+                        $("#BankAcc").prop("checked", false);
+                    }
+                    if (ledger.CashAcc == 'Y') {
+                        $("#CashAcc").prop("checked", true);
+                    } else {
+                        $("#CashAcc").prop("checked", false);
+                    }
+                    if (ledger.ControlAccc == "Y" || ledger.LedgerType == "S" || ledger.LedgerType == "C"){
+                              $(".otherdetails").show();
+                                 LoadAddress(ledger.ID)
+                                 loadBankAccounts(ledger.ID);
+                                 GetLedgertab(ledger.ID)
+                            }else{
+                                $(".otherdetails").hide();
+                            }
+
+                });
+                function GetLedgertab(id){
+                     $.ajax({
+                        type: "GET",
+                        url: '@Url.Action("GETLEDGERBYID", "Master")',
+                        data:{id:id},
+                        contentType: "application/json; charset=utf-8",
+                        cache: false,
+                         success: function (data) {
+                            if (data && data.length) {
+                                var item = data[0];
+                                   $("#Code").val(data[0].Code);
+                                    $("#Phone").val(data[0].PhoneNo);
+                                    $("#MobileNo").val(data[0].MobileNo);
+                                    $("#Email").val(data[0].Email);
+                                    $("#Website").val(data[0].WebSite);
+                                    $("#ContactPerson").val(data[0].ContPer);
+                                    $("#CPMobileNumber").val(data[0].ContMobiNo);
+                                    $("#PaymentTerms").val(data[0].CredID);
+                                    $("#CreditLimit").val(data[0].CredAmt);
+                                    $("#GSTIN").val(data[0].GSTIN);
+                                    $("#GSTINTYP").val(data[0].GSTINTYP);
+                                    $("#PAN").val(data[0].PANNO);
+                                    if(data[0].TDSApplicable=='Y'){
+                                      $(".TDSApplicablediv").show();
+                                      $("#TDSApplicable").prop("checked",true);
+                                    }
+                                    //if (data[0].ControlAccc == 'Y') {
+                                    //    $("#ControlAcc").prop("checked", true);
+                                    //} else {
+                                    //    $("#ControlAcc").prop("checked", false);
+                                    //}
+
+                                    $("#AssesseeTyp").val(data[0].AssesseeTyp);
+                                loadTDS(data[0].AssesseeTyp, data[0].TDSID)
+                            }
+                        },
+                        error: function(xhr) {
+                            const errorMessage = xhr.responseText || "Failed to load ledger data";
+                            Notify('error', errorMessage, '');
+                        },
+                        complete: function() {
+                            state.isLoading = false;
+                            hideLoadingState();
+                        }
+                    });
+                }
+               // $("#Postable").change(function () {
+               //     var val = $(this).val()
+               //     if (val == "A" ) {
+               //         $(".Ledgerdiv").show();
+               //     } else {
+               //         $(".Ledgerdiv").hide();
+               //     }
+               // })
+                $(document).on("click","#ControlAcc", function () {
+                    if ($(this).is(":checked")) {
+                        $(".otherdetails").show();
+                        $(".LedgerTypediv").show();
+                        $("#CashAcc").prop("disabled", true);
+                        $("#BankAcc").prop("disabled", true);
+
+                    } else {
+                        $("#CashAcc").prop("disabled", false);
+                        $("#BankAcc").prop("disabled", false);
+                        $(".otherdetails").hide();
+                        $("#LedgerType").val("");
+                        $("#Code").val("");
+                        $(".LedgerTypediv").hide();
+                        resetAddress();
+                        resetBankForm();
+                    }
+                })
+                $(document).on("click", "#CashAcc", function () {
+                    if ($(this).is(":checked")) {
+                        $(".otherdetails").hide();
+                        $(".LedgerTypediv").hide();
+                        $("#LedgerType").val("");
+                        $("#ControlAcc").prop("disabled", true);
+                        $("#BankAcc").prop("disabled", true);
+                    } else {
+                        $("#ControlAcc").prop("disabled", false);
+                        $("#BankAcc").prop("disabled", false);
+                    }
+                })
+                $(document).on("click", "#BankAcc", function () {
+                    if ($(this).is(":checked")) {
+                        $(".otherdetails").hide();
+                        $(".LedgerTypediv").hide();
+                        $("#LedgerType").val("");
+                        $("#ControlAcc").prop("disabled", true);
+                        $("#CashAcc").prop("disabled", true);
+
+                    } else {
+                        $("#ControlAcc").prop("disabled", false);
+                        $("#CashAcc").prop("disabled", false);
+                    }
+                })
+                $("#LedgerType").change(function(){
+                  var val =$(this).val()
+                    if (val == "C" || val == "S"){
+                        GetNextCardcode(val)
+                    } else {
+                        resetAddress();
+                        $("#Code").val("");
+                        resetBankForm();
+                    }
+                })
+                $("#Postable").on('input','#groupName',function(){
+                  var val =$(this).val()
+                   if (val !== null &&
+                    /^\s*sundrycreditors\s*$/i.test(val.replace(/\s+/g, '')) ||
+                    /^\s*sundrydebitors\s*$/i.test(val.replace(/\s+/g, '')))
+                    {
+                        $(".otherdetails").show();
+                    }
+                  else{
+                    $(".otherdetails").hide();
+                  }
+                })
+                $ledgerTree.on('click', '.tree-item > div:first-child', function(e) {
+                    if (!$(e.target).is('button, .bi-grip-vertical, .toggle-children')) {
+                        $(this).parent().find('> ul').toggle();
+                    }
+                });
+                $ledgerTree.on('click', '.toggle-children', function(e) {
+                    e.stopPropagation();
+                    $(this).toggleClass('bi-caret-down-fill bi-caret-right-fill')
+                        .closest('li').find('> ul').toggle();
+                });
+                // Search functionality
+                $('#ledgerSearch').on('input', function() {
+                    const term = $(this).val().toLowerCase();
+                    if (!term) return $ledgerTree.find('li').show();
+
+                    $ledgerTree.find('li').each(function() {
+                        const $li = $(this);
+                        const matches = $li.find('.ledger-name').text().toLowerCase().includes(term);
+                        $li.toggle(matches);
+                        if (matches) {
+                            $li.parents('li').show();
+                            $li.find('> ul').show();
+                        }
+                    });
+                });
+            }
+            // Loading state management
+            function showLoadingState() {
+                $('#loadingOverlay').removeClass('d-none');
+            }
+            function hideLoadingState() {
+                $('#loadingOverlay').addClass('d-none');
+            }
+
+            function GetNextCardcode(flag){
+                 $.ajax({
+                        type: "GET",
+                        url: '@Url.Action("GETNEXTLEDGERCODE", "Master")',
+                        contentType: "application/json; charset=utf-8",
+                        data: { flag: flag },
+                        cache: false,
+                        success: function (data) {
+                            if (data && data.length) {
+                                $("#Code").val(data[0].NextLedgerCode);
+                            } else {
+                                Notify('error', 'Failed to get next ledger code', '');
+                            }
+                        },
+                        error: function(xhr) {
+                            const errorMessage = xhr.responseText || "Failed to load ledger data";
+                            Notify('error', errorMessage, '');
+                        },
+                        complete: function() {
+                            state.isLoading = false;
+                            hideLoadingState();
+                        }
+                 });
+            }
+    }
+    // Address Management System
+    {
+        $('input[name="addressType"]').change(function() {
+            $('#sameAsBillingContainer').toggle($(this).val() === 'ShipTo');
+            if ($(this).val() !== 'ShipTo') {
+                $('#SameAsBilling').prop('checked', false);
+            }
+        });
+        // Add new address button
+        $('#addNewAddressBtn').click(function() {
+            resetAddress();
+            $('#addressFormContainer').show();
+            $('html, body').animate({
+                scrollTop: $('#addressFormContainer').offset().top
+            }, 500);
+        });
+        // Cancel button
+        $('#cancelAddressBtn').click(function() {
+            $('#addressFormContainer').hide();
+        });
+        $('#saveAddressBtn').click(function () {
+                const addressType = $('input[name="addressType"]:checked').val();
+                const isSameAsBilling = addressType === 'ShipTo' && $('#SameAsBilling').is(':checked');
+
+                // Collect values
+                const ID = $('#addmainid').val();  // Hidden field for update tracking
+                const AddID = $('#AddId').val().trim();
+                const AdresType = addressType === 'BillTo' ? 'B' : 'S';
+                const Address1 = $('#Address1').val().trim();
+                const Address2 = $('#Address2').val().trim();
+                const City = $('#City').val().trim();
+                const StateName = $('#State option:selected').text();
+                const Stat_Id = $('#State').val();
+                const PinCode = $('#PinCode').val().trim();
+                const CountryName = $('#Country option:selected').text();
+                const Coun_Id = $('#Country').val();
+                const ADDGSTINTYP = $('#ADDGSTINTYP').val();
+                const ADDGSTIN = $('#ADDGSTIN').val();
+                const IsActive = $('#IsActive').is(":checked") ? "A" : "I";
+
+                const tbody = $('#addressTable tbody');
+
+                // ---------------- Validation ----------------
+                if (!addressType) {
+                    Notify('error', 'Validation Failed', 'Please select an address type (BillTo or ShipTo).');
+                    return;
+                }
+
+                // Validation for duplicates (only when adding a new row)
+                if (!ID) {
+                    if (AdresType === 'B') {
+                        const duplicateBillTo = tbody.find('tr').filter(function () {
+                            const rowType = $(this).find('.type').data('type');  // B or S
+                            const rowAddID = $(this).find('.addid').text().trim();
+                            return rowType === 'B' && rowAddID === AddID;
+                        }).length > 0;
+
+                        if (duplicateBillTo) {
+                            Notify('error', 'Duplicate BillTo Address ID', 'This Address ID already exists for a BillTo address.');
+                            $('#AddId').focus();
+                            return;
+                        }
+                    } else if (AdresType === 'S') {
+                        const duplicateShipTo = tbody.find('tr').filter(function () {
+                            const rowType = $(this).find('.type').data('type');  // B or S
+                            const rowAddID = $(this).find('.addid').text().trim();
+                            return rowType === 'S' && rowAddID === AddID;
+                        }).length > 0;
+
+                        if (duplicateShipTo) {
+                            Notify('error', 'Duplicate ShipTo Address ID', 'This Address ID already exists for a ShipTo address.');
+                            $('#AddId').focus();
+                            return;
+                        }
+                    }
+
+                    if (AdresType === 'B') {
+                        const existingBillTo = tbody.find('td.type[data-type="B"]').length;
+                        if (existingBillTo > 0) {
+                            Notify('error', 'Validation Failed', 'Only one BillTo address is allowed.');
+                            return;
+                        }
+                    }
+                }
+
+                // Other field validations
+                if (Address1 === '') {
+                    Notify('error', 'Validation Failed', 'Address Line 1 is required.');
+                    $('#Address1').focus();
+                    return;
+                }
+                if (City === '') {
+                    Notify('error', 'Validation Failed', 'City is required.');
+                    $('#City').focus();
+                    return;
+                }
+                if (!Stat_Id) {
+                    Notify('error', 'Validation Failed', 'Please select a state.');
+                    $('#State').focus();
+                    return;
+                }
+                if (PinCode === '') {
+                    Notify('error', 'Validation Failed', 'Pin Code is required.');
+                    $('#PinCode').focus();
+                    return;
+                }
+                if (!Coun_Id) {
+                    Notify('error', 'Validation Failed', 'Please select a country.');
+                    $('#Country').focus();
+                    return;
+                }
+
+                // ---------------- Update or Add ----------------
+                if (ID) {
+                    // Update existing row
+                    const row = tbody.find(`tr[data-id="${ID}"]`);
+                    row.find('.type')
+                        .attr('data-type', AdresType)
+                        .html(`${AdresType === 'B' ? 'BillTo' : 'ShipTo'} ${isSameAsBilling ? '<span class="badge bg-info ms-1">Linked</span>' : ''}`);
+                    row.find('.addid').text(AddID);
+                    row.find('.address1').text(Address1);
+                    row.find('.address2').text(Address2);
+                    row.find('.city').text(City);
+                    row.find('.state').text(StateName);
+                    row.find('.stateid').text(Stat_Id);
+                    row.find('.postalCode').text(PinCode);
+                    row.find('.country').text(CountryName);
+                    row.find('.countryid').text(Coun_Id);
+                    row.find('.isactive').text(IsActive);
+                    row.find('.addgsttype').text(ADDGSTINTYP);
+                    row.find('.addgst').text(ADDGSTIN);
+
+                    Notify('success', 'Address Updated', 'The address has been successfully updated.');
+                } else {
+                    // Add new row
+                    const newId = Date.now(); // Generate unique row ID
+                    const row = `
+                        <tr data-id="${newId}" data-flag="N" >
+                            <td class='type' data-type='${AdresType}'>${AdresType === 'B' ? 'BillTo' : 'ShipTo'}
+                                ${isSameAsBilling ? '<span class="badge bg-info ms-1">Linked</span>' : ''}
+                            </td>
+                            <td class='addid'>${AddID}</td>
+                            <td class='address1'>${Address1}</td>
+                            <td class='address2' hidden>${Address2}</td>
+                            <td class='city'>${City}</td>
+                            <td class='state'>${StateName}</td>
+                            <td class='stateid' hidden>${Stat_Id}</td>
+                            <td class='postalCode'>${PinCode}</td>
+                            <td class='country'>${CountryName}</td>
+                            <td class='addgst'>${ADDGSTIN}</td>
+                            <td class='addgsttype' hidden>${ADDGSTINTYP}</td>
+                            <td class='countryid' hidden>${Coun_Id}</td>
+                            <td class='isactive' hidden>${IsActive}</td>
+
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary edit-address" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger delete-address" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                    tbody.append(row);
+                    Notify('success', 'Address Added', 'A new address has been successfully added.');
+                }
+                $('#addressFormContainer').hide();
+                resetAddress();
+            });
+        function resetAddress() {
+            $('#addmainid').val('');
+            $('#AddId').val('');
+            $('#Address1').val('');
+            $('#Address2').val('');
+            $('#City').val('');
+            $('#State').prop('selectedIndex', 0);  // Reset dropdown
+            $('#PinCode').val('');
+            $('#Country').prop('selectedIndex', 0); // Reset dropdown
+            $('#IsActive').prop('checked', false);  // Uncheck checkbox
+            $('#SameAsBilling').prop('checked', false);
+            $('input[name="addressType"]').prop('checked', false); // Uncheck BillTo/ShipTo
+        }
+        // Add same as billing button
+        $('#addSameAsBillingBtn').click(function () {
+            // Prompt for new Address ID
+            Swal.fire({
+                title: 'Enter New Address ID',
+                input: 'text',
+                inputLabel: 'Please enter a unique Address ID for this Ship To address',
+                inputPlaceholder: 'Enter Address ID',
+                showCancelButton: true,
+                confirmButtonText: 'Create Address',
+                cancelButtonText: 'Cancel',
+                inputValidator: (value) => {
+                    if (!value) {
+                        return 'You need to enter an Address ID!';
+                    }
+
+                    // Check duplicate AddID in ShipTo rows
+                    const duplicateShipTo = $('#addressTable tbody tr').filter(function () {
+                        return $(this).find('.type').data('type') === 'S' &&
+                                $(this).find('.addid').text().trim() === value;
+                    }).length > 0;
+
+                    if (duplicateShipTo) {
+                        return 'This Address ID already exists for a ShipTo address!';
+                    }
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const newAddID = result.value.trim();
+
+                    // --- Get BillTo row data ---
+                    const billToRow = $('#addressTable tbody tr').filter(function () {
+                        return $(this).find('.type').data('type') === 'B';
+                    });
+
+                    if (billToRow.length === 0) {
+                        Notify('error', 'No BillTo Address Found', 'You must add a BillTo address before creating a ShipTo copy.');
+                        return;
+                    }
+
+                    // Extract values from the BillTo row
+                    const Address1 = billToRow.find('.address1').text().trim();
+                    const Address2 = billToRow.find('.address2').text().trim();
+                    const City = billToRow.find('.city').text().trim();
+                    const StateName = billToRow.find('.state').text().trim();
+                    const Stat_Id = billToRow.find('.stateid').text().trim();
+                    const PinCode = billToRow.find('.postalCode').text().trim();
+                    const CountryName = billToRow.find('.country').text().trim();
+                    const Coun_Id = billToRow.find('.countryid').text().trim();
+                    const IsActive = billToRow.find('.isactive').text().trim();
+                    const ADDGSTINTYP = billToRow.find('.addgsttype').text().trim();
+                    const ADDGSTIN = billToRow.find('.addgst').text().trim();
+
+                    // --- Create new ShipTo row ---
+                    const tbody = $('#addressTable tbody');
+                    const row = `
+                        <tr data-id="" data-flag='N'>
+                            <td class='type' data-type='S'>ShipTo
+                                <span class="badge bg-info ms-1">Linked</span>
+                            </td>
+                            <td class='addid'>${newAddID}</td>
+                            <td class='address1'>${Address1}</td>
+                            <td class='address2' hidden>${Address2}</td>
+                            <td class='city'>${City}</td>
+                            <td class='state'>${StateName}</td>
+                            <td class='stateid' hidden>${Stat_Id}</td>
+                            <td class='postalCode'>${PinCode}</td>
+                            <td class='country'>${CountryName}</td>
+                            <td class='addgst'>${ADDGSTIN}</td>
+                            <td class='addgsttype' hidden>${ADDGSTINTYP}</td>
+                            <td class='countryid' hidden>${Coun_Id}</td>
+                            <td class='isactive' hidden>${IsActive}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary edit-address" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger delete-address" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+
+                    tbody.append(row);
+                    Notify('success', 'Address Added', 'A new linked Ship To address has been created.');
+                }
+            });
+        });
+        $(document).on("click", ".edit-address", function () {
+                const row = $(this).closest('tr'); // Get the clicked row
+                // Extract values from row
+                const addressType = row.find('.type').data('type'); // 'B' or 'S'
+                const AddID = row.find('.addid').text().trim();
+                const Address1 = row.find('.address1').text().trim();
+                const Address2 = row.find('.address2').text().trim();
+                const City = row.find('.city').text().trim();
+                const StateName = row.find('.state').text().trim();
+                const Stat_Id = row.find('.stateid').text().trim();
+                const PinCode = row.find('.postalCode').text().trim();
+                const CountryName = row.find('.country').text().trim();
+                const Coun_Id = row.find('.countryid').text().trim();
+                const IsActive = row.find('.isactive').text().trim();
+                const ADDGSTIN = row.find('.addgst').text().trim();
+                const ADDGSTINTYP = row.find('.addgsttype').text().trim();
+
+                // Bind values to form inputs
+                $('#AddId').val(AddID);
+                $('#Address1').val(Address1);
+                $('#Address2').val(Address2);
+                $('#City').val(City);
+                $('#State').val(Stat_Id).trigger('change'); // Set value and trigger dropdown refresh
+                $('#PinCode').val(PinCode);
+                $('#ADDGSTIN').val(ADDGSTIN);
+                $('#ADDGSTINTYP').val(ADDGSTINTYP);
+                $('#Country').val(Coun_Id).trigger('change');
+                $('#IsActive').prop("checked", IsActive === "A");
+
+                // Set the radio for BillTo / ShipTo
+                if (addressType === 'B') {
+                    $('input[name="addressType"][value="BillTo"]').prop('checked', true);
+                } else {
+                    $('input[name="addressType"][value="ShipTo"]').prop('checked', true);
+                }
+
+                // Store row reference or ID for update (optional)
+                $('#addmainid').val(row.data('id'));
+
+                // Show the form for editing
+                $('#addressFormContainer').show();
+            });
+        $(document).on("click", ".delete-address", function () {
+                const row = $(this).closest("tr");
+                const mainId = row.data("id"); // Get main ID of the row
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "This address will be permanently deleted.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#3085d6",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: "Yes, delete it!"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Perform AJAX call
+                            $.ajax({
+                            url: '@Url.Action("DELETELEDGERADDRESS", "Master")',
+                            type: 'POST',
+                            data: { id: mainId },
+                            success: function(response) {
+                                if (response.success) {
+                                    row.remove();
+                                    Notify('success', 'Address Deleted', 'The address has been successfully removed');
+                                }
+                            },
+                            error: function(xhr) {
+                                Swal.fire(
+                                    'Error!',
+                                    xhr.responseText,
+                                    'error'
+                                );
+                            }
+                        });
+                    }
+                });
+            });
+        function LoadAddress(id) {
+                if (id !== "") {
+                    $.ajax({
+                        url: '@Url.Action("GETADDRES", "Master")',
+                        type: 'GET',
+                        data: { id: id },
+                        success: function(response) {
+                            if (response && response.length > 0) {
+                                const tbody = $('#addressTable tbody');
+                                tbody.empty(); // Clear old rows
+
+                                response.forEach(address => {
+                                    const row = `
+                                        <tr data-id="${address.AddID}" data-flag='O'>
+                                            <td class='type' data-type='${address.AdresType}'>
+                                                ${address.AdresType === 'B' ? 'BillTo' : 'ShipTo'}
+                                            </td>
+                                            <td class='addid'>${address.AddressId }</td>
+                                            <td class='address1'>${address.Address1 || ''}</td>
+                                            <td class='address2' hidden>${address.Address2 || ''}</td>
+                                            <td class='city'>${address.City || ''}</td>
+                                            <td class='state' data-stateid=''>${address.StateName || ''}</td>
+                                            <td class='stateid' hidden>${address.Stat_Id}</td>
+                                            <td class='postalCode'>${address.PinCode || ''}</td>
+                                            <td class='country' data-countryid=''>${address.CountryName || ''}</td>
+                                            <td class='addgst'>${address.GSTIN || ''}</td>
+                                            <td class='addgsttype' hidden>${address.GSTINTYP || ''}</td>
+                                            <td class='countryid' hidden>${address.Coun_Id }</td>
+                                            <td class='isactive' hidden>${address.IsActive || 'I'}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary edit-address" title="Edit">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger delete-address" title="Delete">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `;
+                                    tbody.append(row);
+                                });
+                            } else {
+                               // Notify('info', 'No Records', 'No addresses found for this ID.');
+                            }
+                        },
+                        error: function(xhr) {
+                            const errorMessage = xhr.responseJSON?.message || xhr.responseText || 'Error loading addresses';
+                            Notify('error', 'Load Error', errorMessage);
+                        }
+                    });
+                }
+            }
+        // Load all countries for dropdown
+        function loadCountries() {
+            $.ajax({
+                url: '@Url.Action("GETCOUNTRY", "Master")',
+                type: 'GET',
+                success: function(response) {
+                    if (response && response.length > 0) {
+                        const dropdown = $('#Country');
+                        dropdown.empty();
+                        dropdown.append('<option value="">Select Country</option>');
+
+                        $.each(response, function(index, country) {
+                            dropdown.append($('<option></option>').val(country.Coun_Id).text(country.Name));
+                        });
+                    }
+                },
+                error: function(xhr) {
+                    const errorMessage = xhr.responseJSON?.message || xhr.responseText || 'Error loading countries';
+                    Notify('error', 'Load Error', errorMessage);
+                }
+            });
+        }
+        // Load all states
+        function loadStates() {
+            $.ajax({
+                url: '@Url.Action("GETSTATE", "Master")',
+                type: 'GET',
+                success: function(response) {
+                    if (response && response.length > 0) {
+                        const dropdown = $('#State');
+                        dropdown.empty();
+                        dropdown.append('<option value="">Select State</option>');
+
+                        $.each(response, function(index, state) {
+                            dropdown.append($('<option></option>').val(state.Stat_Id).text(state.Name));
+                        });
+                    }
+                },
+                error: function(xhr) {
+                    const errorMessage = xhr.responseJSON?.message || xhr.responseText || 'Error loading states';
+                    Notify('error', 'Load Error', errorMessage);
+                }
+            });
+        }
+        loadCountries();
+        loadStates();
+    }
+
+    //Payment term
+    {
+                // Initialize modal elements
+                const modal = $('#paymentTermsModal');
+                const listView = $('#termsListView');
+                const formContainer = $('#termFormContainer');
+                const termForm = $('#paymentTermForm');
+                const btnSave = $('#saveTermBtn');
+                const cancelBtn = $('#cancelFormBtn');
+                const addBtn = $('#addNewTermBtn');
+                const modalopen = $('#ap');
+
+                // Show form for adding new term
+                addBtn.on('click', function() {
+                    termForm.trigger('reset');
+                    $('#termId').val(''); // Clear ID for new entry
+                    $('#isActiveterm').prop('checked', true); // Default to active
+                    showFormView();
+                });
+
+                // Cancel button - return to list view
+                cancelBtn.on('click', showListView);
+                modalopen.on('click', refreshTermsList);
+
+                // Edit term button handler (event delegation for dynamic elements)
+                $(document).on('click', '.edit-term', function() {
+                    const termId = $(this).data('id');
+                    const row = $(this).closest('tr');
+
+                    // Show loading state
+                    $(this).html('<i class="bi bi-hourglass"></i>');
+
+                    $.ajax({
+                        url: '@Url.Action("GETTERMSBYID", "Master")',
+                        type: 'GET',
+                        data:{id:termId},
+                        dataType: 'json',
+                        success: function(response) {
+                            $('#termId').val(response[0].CredID);
+                            $('#termName').val(response[0].CredName);
+                            $('#creditDays').val(response[0].CredDays);
+                            $('#termDescription').val(response[0].Remark);
+                            if( response[0].IsActive=="A"){
+                                $('#isActiveterm').prop('checked',true);
+                            }else{
+                                $('#isActiveterm').prop('checked',false);
+                            }
+                            showFormView();
+                        },
+                        error: function(xhr) {
+                            showToast('Failed to load term: ' + xhr.responseJSON.message, 'error');
+                        },
+                        complete: function() {
+                            row.find('.edit-term').html('<i class="bi bi-pencil-square"></i>');
+                        }
+                    });
+                });
+
+                // Delete term button handler
+                $(document).on('click', '.delete-term', function() {
+                    const termId = $(this).data('id');
+                    const termName = $(this).closest('tr').find('td:eq(1)').text();
+                    const btnDelete = $(this);
+
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        text: `You are about to delete "${termName}"`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: 'Yes, delete it!'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            btnDelete.html('<i class="bi bi-hourglass"></i>');
+
+                            $.ajax({
+                                url: '@Url.Action("DELETEPAYTERMS", "Master")',
+                                type: 'POST',
+                                data: { id: termId },
+                                success: function(response) {
+                                    if (response.success) {
+                                        btnDelete.closest('tr').fadeOut(300, function() {
+                                            $(this).remove();
+                                        });
+                                        Swal.fire(
+                                            'Deleted!',
+                                            'The term has been deleted.',
+                                            'success'
+                                        );
+                                    }
+                                },
+                                error: function(xhr) {
+                                    Swal.fire(
+                                        'Error!',
+                                        xhr.responseText,
+                                        'error'
+                                    );
+                                },
+                                complete: function() {
+                                    btnDelete.html('<i class="bi bi-trash"></i>');
+                                }
+                            });
+                        }
+                    });
+                });
+
+                // Save term handler
+                btnSave.on('click', function() {
+                    if(!termForm[0].checkValidity()) {
+                        termForm[0].reportValidity();
+                        return;
+                    }
+
+                    const btnSave = $(this);
+                    const isEdit = $('#termId').val() !== '';
+                    const formData = {
+                        CredID: $('#termId').val() || null,
+                        CredName: $('#termName').val(),
+                        CredDays: $('#creditDays').val(),
+                        Remark: $('#termDescription').val(),
+                        IsActive: $('#isActiveterm').is(':checked') == true ?"A":"I",
+                    };
+                    btnSave.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...');
+                    $.ajax({
+                        url: '@Url.Action("CREATEPAYTERMS", "Master")',
+                        type: 'POST',
+                          contentType: "application/json; charset=utf-8",
+                        data: JSON.stringify(formData),
+                        dataType: 'json',
+                        success: function(response) {
+                            if(response.success) {
+                                showListView();
+                                refreshTermsList();
+                                  Notify('success', response.message, '');
+                            }
+                        },
+                        error: function(xhr) {
+                            let errorMsg = 'Operation failed';
+                            if(xhr.responseJSON && xhr.responseJSON.errors) {
+                                errorMsg = Object.values(xhr.responseJSON.errors).join('<br>');
+                            } else if(xhr.responseJSON && xhr.responseJSON.message) {
+                                errorMsg = xhr.responseJSON.message;
+                            }
+                            showToast(errorMsg, 'error');
+                        },
+                        complete: function() {
+                            btnSave.prop('disabled', false).html('Save Changes');
+                        }
+                    });
+                });
+
+                // View management functions
+                function showFormView() {
+                    listView.addClass('d-none');
+                    formContainer.removeClass('d-none');
+                    btnSave.show();
+                    cancelBtn.show();
+                    addBtn.hide();
+                    modal.find('.modal-title').text($('#termId').val() ? 'Edit Payment Term' : 'Add New Payment Term');
+                }
+
+                function showListView() {
+                    formContainer.addClass('d-none');
+                    listView.removeClass('d-none');
+                    btnSave.hide();
+                    cancelBtn.hide();
+                    addBtn.show();
+                    modal.find('.modal-title').text('Payment Terms Master');
+                }
+                refreshTermsList()
+                // Refresh terms list
+                function refreshTermsList() {
+                    $.ajax({
+                         url: '@Url.Action("GETTERMS", "Master")',
+                        type: 'GET',
+                        dataType: 'json',
+                        success: function(response) {
+                            if(response && response.length) {
+
+                                const dropdown = $('#PaymentTerms');
+                                dropdown.empty();
+                                dropdown.append('<option value="">Select </option>');
+
+                                $.each(response, function(index, country) {
+                                    dropdown.append($('<option></option>').val(country.CredID).text(country.CredName));
+                                });
+
+                                const tbody = $('#termsListView tbody');
+                                tbody.empty();
+                                $.each(response, function(index, term) {
+                                    tbody.append(`
+                                        <tr>
+                                            <td>${index + 1}</td>
+                                            <td>${term.CredName}</td>
+                                            <td>${term.CredDays}</td>
+                                            <td><span class="badge ${term.IsActive =="A" ? 'bg-success' : 'bg-secondary'}">${term.IsActive=="A" ? 'Active' : 'Inactive'}</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary edit-term" data-id="${term.CredID}">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger delete-term" data-id="${term.CredID}">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `);
+                                });
+                            }
+                        },
+                        error: function(xhr) {
+                            showToast('Failed to load payment terms: ' + xhr.responseJSON.message, 'error');
+                        }
+                    });
+                }
+
+                // Toast notification
+                function showToast(message, type = 'success') {
+                    // Remove any existing toasts
+                    $('.toast-container').remove();
+
+                    // Create toast HTML
+                    const toast = $(`
+                        <div class="toast-container position-fixed bottom-0 end-0 p-3">
+                            <div class="toast align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                                <div class="d-flex">
+                                    <div class="toast-body">
+                                        ${message}
+                                    </div>
+                                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                                </div>
+                            </div>
+                        </div>
+                    `);
+
+                    // Append to body and show
+                    $('body').append(toast);
+                    toast.find('.toast').toast('show');
+
+                    // Auto-remove after 5 seconds
+                    setTimeout(function() {
+                        toast.find('.toast').toast('hide');
+                        setTimeout(function() { toast.remove(); }, 500);
+                    }, 5000);
+                }
+                // Load terms when modal is shown
+                modal.on('shown.bs.modal', refreshTermsList);
+          }
+
+    // Bank Details
+    {
+        function loadBanks() {
+            $.ajax({
+                url: '@Url.Action("GETBANK", "Master")',
+                type: 'GET',
+                dataType: 'json',
+                beforeSend() {
+                    // optionally show a loader here
+                },
+                success(response) {
+                    if (Array.isArray(response) && response.length > 0) {
+                        const $dropdown = $('#BankName');
+                        $dropdown.empty().append('<option value="">Select</option>');
+                        $.each(response, function (index, bank) {
+                            $dropdown.append(
+                                $('<option></option>').val(bank.BankID).text(bank.BankName)
+                            );
+                        });
+                    } else {
+                        showWarning('No Data', 'No bank records found.');
+                    }
+                },
+                error(xhr) {
+                    const errorMessage = xhr.responseJSON?.message || xhr.responseText || 'Error loading banks';
+                    showError(errorMessage);
+                }
+            });
+        }
+        function loadBankAccounts(id) {
+            $.ajax({
+                url: '@Url.Action("GETBANKACCOUNTLEDGERBYID", "Master")',
+                type: 'GET',
+                dataType: 'json',
+                data:{id:id},
+                success(data) {
+                    const $tbody = $('#bankAccountsTable tbody');
+                        $tbody.empty();
+
+                if (!Array.isArray(data) || data.length === 0) {
+                    $tbody.append('<tr data-id="" data-bank-id=""><td colspan="7" class="text-center py-4 text-muted">No bank accounts found</td></tr>');
+                    return;
+                }
+
+                data.forEach(account => {
+                    const statusBadge = account.IsActive
+                        ? '<span class="badge bg-success">Active</span>'
+                        : '<span class="badge bg-secondary">Inactive</span>';
+
+                    const row = `
+                            <tr data-id="${account.ID}" data-bank-id="${account.BankID ?? ''}">
+                            <td class="BankName">${account.BankName || 'N/A'}</td>
+                            <td class="BankAcctName">${account.BankAcctName || 'N/A'}</td>
+                            <td class="BankAcctNo">${account.BankAcctNo || 'N/A'}</td>
+                            <td class="IFSCCode">${account.IFSCCode || 'N/A'}</td>
+                            <td class="UPIID">${account.UPIID || 'N/A'}</td>
+                            <td class="IsActiveCell" data-active="${account.IsActive ? 1 : 0}">${statusBadge}</td>
+                            <td class="text-nowrap">
+                                    <button class="btn btn-sm btn-outline-primary edit-btn me-1" data-id="${account.ID}" title="Edit">
+                                    <i class="bi bi-pen"></i>
+                                </button>
+                                    <button class="btn btn-sm btn-outline-danger delete-btn" data-id="${account.ID}" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                    $tbody.append(row);
+                });
+                },
+                error(xhr, status, error) {
+                    console.error(error);
+                    showError('Failed to load bank accounts. Please try again.');
+                }
+            });
+        }
+        function updateTableWithNewData(formData) {
+            const $tbody = $('#bankAccountsTable tbody');
+            let $row = $tbody.find(`tr[data-id="${formData.ID}"]`);
+
+            const statusBadge = formData.IsActive === '1'
+                ? '<span class="badge bg-success">Active</span>'
+                : '<span class="badge bg-secondary">Inactive</span>';
+
+            if ($row.length) {
+                // Update
+                $row.attr('data-bank-id', formData.BankID || '');
+                    $row.attr('data-id', formData.ID || '');
+                $row.find('.BankName').text($('#BankName option:selected').text() || 'N/A');
+                $row.find('.BankAcctName').text(formData.BankAcctName || 'N/A');
+                $row.find('.BankAcctNo').text(formData.BankAcctNo || 'N/A');
+                $row.find('.IFSCCode').text(formData.IFSCCode || 'N/A');
+                $row.find('.UPIID').text(formData.UPIID || 'N/A');
+                $row.find('.IsActiveCell')
+                    .attr('data-active', formData.IsActive)
+                    .html(statusBadge);
+            } else {
+                // Add
+                const newRow = `
+                    <tr data-id="" data-bank-id="${formData.BankID || ''}">
+                        <td class="BankName">${$('#BankName option:selected').text() || 'N/A'}</td>
+                        <td class="BankAcctName">${formData.BankAcctName || 'N/A'}</td>
+                        <td class="BankAcctNo">${formData.BankAcctNo || 'N/A'}</td>
+                        <td class="IFSCCode">${formData.IFSCCode || 'N/A'}</td>
+                        <td class="UPIID">${formData.UPIID || 'N/A'}</td>
+                        <td class="IsActiveCell" data-active="${formData.IsActive}">${statusBadge}</td>
+                        <td class="text-nowrap">
+                                <button class="btn btn-sm btn-outline-primary edit-btn me-1" data-id="${formData.ID}" title="Edit">
+                                <i class="bi bi-pen"></i>
+                            </button>
+                                <button class="btn btn-sm btn-outline-danger delete-btn" data-id="${formData.ID}" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                // If it was "no data" placeholder row, remove it first
+                const $placeholder = $tbody.find('tr td[colspan="7"]');
+                if ($placeholder.length) $placeholder.closest('tr').remove();
+                $tbody.prepend(newRow);
+            }
+        }
+        function editBankAccount(id) {
+            const $row = $(`tr[data-id="${id}"]`);
+            if (!$row.length) {
+                showError('Account not found for editing.');
+                return;
+            }
+            const account = {
+                ID: id,
+                BankID: $row.attr('data-bank-id') || '',
+                BankName: $row.find('.BankName').text(),
+                BankAcctName: $row.find('.BankAcctName').text(),
+                BankAcctNo: $row.find('.BankAcctNo').text(),
+                IFSCCode: $row.find('.IFSCCode').text(),
+                UPIID: $row.find('.UPIID').text(),
+                IsActive: $row.find('.IsActiveCell').data('active') ? '1' : '0'
+            };
+            populateBankForm(account);
+            $('#addBankModal').modal('show');
+        }
+        function populateBankForm(account) {
+            $('#BankID').val(account.ID || null);
+            $('#BankName').val(account.BankID || '');
+            $('#BankAcctName').val(account.BankAcctName || '');
+            $('#BankAcctNo').val(account.BankAcctNo || '');
+            $('#IFSCCode').val(account.IFSCCode || '');
+            $('#UPIID').val(account.UPIID || '');
+            $('#IsActive').val(account.IsActive || '1');
+            $('#addBankModalLabel').text(account.ID ? 'Edit Bank Account' : 'Add Bank Account');
+        }
+        function saveBankAccount() {
+            const formData = {
+                ID: $('#BankID').val() || null,
+                BankID: $('#BankName').val(),
+                BankAcctName: $('#BankAcctName').val(),
+                BankAcctNo: $('#BankAcctNo').val(),
+                IFSCCode: $('#IFSCCode').val(),
+                UPIID: $('#UPIID').val(),
+                IsActive: $('#IsActive').val()
+            };
+            updateTableWithNewData(formData);
+            $('#addBankModal').modal('hide');
+            resetBankForm();
+        }
+        function showDeleteConfirmation(id) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    deleteBankAccount(id);
+                }
+            });
+        }
+        function deleteBankAccount(id) {
+                $(`tr[data-id="${id}"]`).remove();
+                const $tbody = $('#bankAccountsTable tbody');
+                if ($tbody.find('tr').length === 0) {
+                    $tbody.append('<tr><td colspan="7" class="text-center py-4 text-muted">No bank accounts found</td></tr>');
+                }
+                $.ajax({
+                        url: '@Url.Action("DELETELEDGERBANK", "Master")',
+                    type: 'POST',
+                    data: { id: id},
+                    beforeSend: function() {
+
+                    },
+                    success: function(response) {
+                        if (response?.success) {
+                            Notify('success', 'Success', response.message || 'Bank Info deleted!');
+                        } else {
+                            Notify('warning', 'Warning', response?.message || 'Delete failed');
+                        }
+                    },
+                    error: function(xhr) {
+                        const errorMessage = xhr.responseJSON?.message ||
+                            xhr.responseText || 'Error deleting ledger';
+                        Notify('error', 'Error', errorMessage);
+                    },
+                    complete: function() {
+
+                    }
+                });
+        }
+        function resetBankForm() {
+            $('#bankAccountForm')[0].reset();
+            $('#BankID').val('');
+            $('#IsActive').val('1');
+            $('#addBankModalLabel').text('Add Bank Account');
+        }
+        function showSuccess(message) {
+            Swal.fire({
+                icon: 'success',
+                title: 'Success',
+                text: message,
+                timer: 2000,
+                showConfirmButton: false
+            });
+        }
+        function showError(message) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: message
+            });
+        }
+        function showWarning(title, message) {
+            Swal.fire({
+                icon: 'warning',
+                title: title,
+                text: message
+            });
+        }
+        $('#saveBankBtn').on('click', function () {
+            if ($('#bankAccountForm')[0].checkValidity()) {
+                saveBankAccount();
+            } else {
+                $('#bankAccountForm')[0].reportValidity();
+            }
+        });
+        // Reset form when modal is closed
+        $('#addBankModal').on('hidden.bs.modal', function () {
+            resetBankForm();
+        });
+        // Event delegation for edit/delete buttons
+        $('#bankAccountsTable')
+        .on('click', '.edit-btn', function () {
+            const id = $(this).attr('data-id');
+            editBankAccount(id);
+        })
+        .on('click', '.delete-btn', function () {
+            const id = $(this).attr('data-id');
+            showDeleteConfirmation(id);
+        });
+        loadBanks()
+    }
+    });
+    //TDS Applicable
+    {
+        $("#TDSApplicable").change(function(){
+            if($(this).is(":checked")){
+              $(".TDSApplicablediv").show();
+            }else{
+              $(".TDSApplicablediv").hide();
+            }
+        })
+        $("#AssesseeTyp").change(function(){
+            loadTDS($(this).val(),"")
+        })
+        // Load all TDS records
+        function loadTDS(type,defaultval) {
+                if(type==""){
+                $('#TDSCode').html(`<option value="">Select</option>`);
+                   return;
+                }
+                $.ajax({
+                    url: '@Url.Action("GETTDSBYASSETYP", "Master")',
+                    type: 'GET',
+                    data:{type:type},
+                    beforeSend: function() {
+                        // Show loading indicator if needed
+                    },
+                    success: function(response) {
+                        if (response && response.length > 0) {
+                        const dropdown = $('#TDSCode');
+                            dropdown.empty();
+                            dropdown.append('<option value="">Select</option>');
+                            $.each(response, function(index, state) {
+                                dropdown.append($('<option></option>').val(state.TDSID).text(state.TDSCode));
+                            });
+                            if (defaultval !=="") {
+                                $("#TDSCode").val(defaultval );
+                            }
+                        } else {
+                            Notify('warning', 'No Data', 'No TDS records found.');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        const errorMessage = xhr.responseJSON?.message || xhr.responseText || 'Error loading TDS records';
+                        Notify('error', 'Error', errorMessage);
+                    }
+                });
+            }
+    }
+</script>
+
+<style>
+    .tree {
+        user-select: none;
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+
+        .tree ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .tree li {
+            cursor: pointer;
+            margin-bottom: 2px;
+        }
+
+        .tree .list-group-item {
+            padding: 0.5rem 1rem;
+            border-radius: 0.25rem;
+        }
+
+    . {
+        cursor: move;
+        opacity: 0.5;
+        transition: opacity 0.2s;
+    }
+
+        .drag-handle:hover {
+            opacity: 1;
+        }
+
+        .tree-item > ul {
+            display: none;
+        }
+
+        .tree-item.expanded > ul {
+            display: block;
+        }
+
+        .edit-item {
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .tree-item:hover .edit-item {
+            opacity: 1;
+        }
+
+        .toggle-children {
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-right: 0.25rem;
+        }
+
+    #formModeBadge {
+        font-size: 0.8rem;
+        padding: 0.35em 0.65em;
+    }
+</style>

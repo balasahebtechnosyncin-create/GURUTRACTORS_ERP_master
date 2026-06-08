@@ -1,0 +1,398 @@
+﻿
+<style>
+    :root {
+        --saffron-primary: #FF3301;
+        --saffron-secondary: #656565;
+        --saffron-light: 0 2px 8px rgba(0,0,0,0.06);
+        --saffron-dark: #222;
+        --saffron-text: black;
+    }
+
+    body {
+        background-color: #f8f9fa;
+        color: #333;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .saffron-bg {
+        background-color: var(--saffron-primary) !important;
+    }
+
+    .saffron-light-bg {
+        background-color: var(--saffron-light) !important;
+    }
+
+    .saffron-text {
+        color: var(--saffron-text) !important;
+    }
+
+    .saffron-border {
+        border-color: var(--saffron-secondary) !important;
+    }
+
+    .btn-saffron {
+        background-color: var(--saffron-primary);
+        color: white;
+        border: none;
+    }
+
+        .btn-saffron:hover {
+            background-color: var(--saffron-dark);
+            color: white;
+        }
+
+    .btn-outline-saffron {
+        background-color: transparent;
+        color: var(--saffron-primary);
+        border: 1px solid var(--saffron-primary);
+    }
+
+        .btn-outline-saffron:hover {
+            background-color: var(--saffron-primary);
+            color: white;
+        }
+
+    .navbar-brand {
+        font-weight: 600;
+        color: var(--saffron-text) !important;
+    }
+
+    .card {
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+    .card-header {
+        border-radius: 10px 10px 0 0 !important;
+        font-weight: 600;
+    }
+
+    .wallet-card {
+        border-left: 4px solid var(--saffron-primary);
+    }
+
+    .plan-card {
+        border-top: 3px solid var(--saffron-primary);
+    }
+
+    .feature-list li {
+        padding: 5px 0;
+    }
+
+        .feature-list li i {
+            color: var(--saffron-primary);
+        }
+
+    .status-active {
+        color: #198754;
+        font-weight: 600;
+    }
+
+    .status-inactive {
+        color: #dc3545;
+        font-weight: 600;
+    }
+
+    .table th {
+        background-color: var(--saffron-light);
+        color: var(--saffron-text);
+    }
+
+    .pricing-card {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .pricing-badge {
+        position: absolute;
+        top: 15px;
+        right: -30px;
+        background-color: var(--saffron-primary);
+        color: white;
+        padding: 5px 30px;
+        transform: rotate(45deg);
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    /*.payment-method {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }*/
+
+    .payment-method:hover, .payment-method.selected {
+        border-color: var(--saffron-primary);
+        background-color: rgba(255, 153, 51, 0.05);
+    }
+
+    .payment-method i {
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+
+    .wallet-balance {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--saffron-primary);
+    }
+
+    .total-balance {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--saffron-primary);
+    }
+
+    @@media (max-width: 768px) {
+        .wallet-balance {
+            font-size: 2rem;
+        }
+
+        .display-5 {
+            font-size: 2rem;
+        }
+    }
+</style>
+
+
+<!-- Main Content -->
+<div class="container py-4">
+    <!-- Dashboard Header -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-5 saffron-text fw-bold"><i class="bi bi-wallet2 me-2"></i>Subscription & Wallet Management</h1>
+            <p class="lead">Manage your subscription plans, wallet credits</p>
+        </div>
+    </div>
+
+    <!-- Wallet Summary Section -->
+    <div class="row mb-4">
+        <div class="col-lg-12">
+            <div class="card wallet-card">
+                <div class="card-header saffron-light-bg d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-wallet me-2"></i>My Wallet</h5>
+                    <span class="badge saffron-light-bg"><i class="bi bi-arrow-counterclockwise"></i></span>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1">Wallet ID</p>
+                            <h5 id="walletId">0</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p class="text-muted mb-1 mt-3">Current Balance</p>
+                                    <div class="wallet-balance">0</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <p class="text-muted">Total Credits</p>
+                                    <div class="total-balance">0</div>
+                                </div>
+                            </div>
+                            <div class="d-grid gap-2 d-md-flex mt-4">
+                                <button class="btn btn-saffron me-2" id="AddCredit"><i class="bi bi-plus-circle me-1"></i> Add Credits</button>
+                                <button class="btn btn-saffron me-2" id="SyncCredit"><i class="bi bi-arrow-clockwise me-1"></i> Sync Credits</button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            @*<p class="text-muted mb-1">Subscription Plan</p>
+                                <h4 class="saffron-text planlable">NA</h4>*@
+                            <p class="text-muted mb-1 mt-3">Notification Limit</p>
+                            <div class="progress" style="height: 20px;">
+                                <div id="walletProgress"
+                                     class="progress-bar saffron-bg"
+                                     role="progressbar"
+                                     style="width: 0%;"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
+                                    0 / 0 Credits
+                                </div>
+                            </div>
+
+                            <p class="text-muted small mt-1">
+                                You'll be notified when credits fall below
+                                <span class="notificationlimete">0</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mt-3 mt-lg-0" hidden>
+
+        </div>
+    </div>
+    <!-- Additional Info -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header saffron-light-bg">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>How It Works</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3">
+                            <div class="rounded-circle saffron-bg d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <i class="bi bi-search text-white fs-4"></i>
+                            </div>
+                            <h5 class="mt-2">1. Choose Plan</h5>
+                            <p class="text-muted">Select a subscription plan that fits your needs</p>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="rounded-circle saffron-bg d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <i class="bi bi-credit-card text-white fs-4"></i>
+                            </div>
+                            <h5 class="mt-2">2. Add Payment</h5>
+                            <p class="text-muted">Set up your preferred payment method</p>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="rounded-circle saffron-bg d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <i class="bi bi-wallet2 text-white fs-4"></i>
+                            </div>
+                            <h5 class="mt-2">3. Get Credits</h5>
+                            <p class="text-muted">Credits are added to your wallet automatically</p>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="rounded-circle saffron-bg d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <i class="bi bi-lightning-charge text-white fs-4"></i>
+                            </div>
+                            <h5 class="mt-2">4. Use Services</h5>
+                            <p class="text-muted">Credits are consumed as you use services</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/js/crypto-js.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+            function loadcomp() {
+                $.ajax({
+                    url: '@Url.Action("GET_COMID", "Messaging")',
+                    type: 'GET',
+                    success: function(response) {
+                        if (response && response.length) {
+                            $("#walletId").text(response[0].UniqueId);
+                            const params = new URLSearchParams(window.location.search);
+                            const ref = params.get("id")?.trim();
+                            const walletId = $("#walletId").text().trim();
+                            if (ref && walletId && ref === walletId) {
+                                setTimeout(() => {
+                                    $("#SyncCredit").trigger("click");
+                                    console.log("SyncCredit button clicked automatically");
+                                }, 300); // slight delay ensures DOM is ready
+                            }
+                        }
+                    },
+                    error: function(xhr) {
+                        const errorMessage = xhr.responseJSON?.message || xhr.responseText || 'Error loading countries';
+                        Notify('error', 'Error', errorMessage);
+                    }
+                });
+            } loadcomp()
+
+            $("#AddCredit").click(function () {
+                var domain = window.location.origin;
+                domain = domain + "/Messaging/Wallet"
+                var payload = {
+                    applicationtype: "ERP",
+                    ref: $("#walletId").text().trim(),
+                    ammount: 0,
+                    discountamt: 0,
+                    url: domain,
+                    planId:"",
+                    productName: "Whatsapp_Messaging",
+
+                };
+                // 🔐 32-char secret key (VERY IMPORTANT)
+                const SECRET_KEY = CryptoJS.enc.Utf8.parse("MISHIVAJISHAHAJIRAJEBHOSLEBOLTOY");
+                // Convert JSON → string
+                const jsonString = JSON.stringify(payload);
+                // Encrypt
+                const encrypted = CryptoJS.AES.encrypt(jsonString, SECRET_KEY, {
+                    mode: CryptoJS.mode.ECB,
+                    padding: CryptoJS.pad.Pkcs7
+                }).toString();
+                // URL encode
+                const token = encodeURIComponent(encrypted);
+                // Redirect with ONE token
+                window.location.href = `https://technosync.in/reneder_payments?token=${token}`;
+            });
+            function loadwallet() {
+                $.ajax({
+                    url: '@Url.Action("GET_WALLATEDET", "Messaging")',
+                    type: 'GET',
+                    success: function (response) {
+
+                    if (response && response.length > 0) {
+
+                    let available = parseFloat(response[0].AvailableCredits) || 0;
+                    let total = parseFloat(response[0].TotalCredits) || 0;
+                    let notifyLimit = parseFloat(response[0].NotifyLimit) || 0;
+                    // Text values
+                    $(".wallet-balance").text(available);
+                    $(".total-balance").text(total);
+                    $(".notificationlimete").text(notifyLimit);
+                    $(".planlable").text(response[0].PlanName);
+                    // Avoid divide-by-zero
+                    let percentage = total > 0 ? (available / total) * 100 : 0;
+                    percentage = Math.min(percentage, 100); // safety cap
+
+                    // Update progress bar
+                    $("#walletProgress")
+                    .css("width", percentage + "%")
+                    .attr("aria-valuenow", percentage)
+                    .text(`${available} / ${total} Credits`);
+
+                    // Optional color change when low credits
+                    if (available <= notifyLimit) {
+                    $("#walletProgress")
+                    .removeClass("saffron-bg")
+                    .addClass("bg-danger");
+                    } else {
+                    $("#walletProgress")
+                    .removeClass("bg-danger")
+                    .addClass("saffron-bg");
+                    }
+                    }
+                    },
+                    error: function (xhr) {
+                    const errorMessage =
+                    xhr.responseJSON?.message ||
+                    xhr.responseText ||
+                    'Error loading wallet';
+                    Notify('error', 'Error', errorMessage);
+                    }
+                    });
+        }
+             loadwallet();
+            $("#SyncCredit").click(function () {
+                $.ajax({
+                url: '@Url.Action("SYNC_CREDIT", "Messaging")',
+                type: 'GET',
+                data: { id: $("#walletId").text().trim() },
+                    success: function(response) {
+                        if (response && response.length) {
+
+                            loadwallet()
+                        }
+                    },
+                    error: function(xhr) {
+                        const errorMessage = xhr.responseJSON?.message || xhr.responseText || 'Error loading ';
+                        Notify('error', 'Error', errorMessage);
+                    }
+                });
+            });
+     })
+</script>

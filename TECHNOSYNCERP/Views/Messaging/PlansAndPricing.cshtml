@@ -1,0 +1,690 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan Configuration Management</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        .cursor-pointer {
+            cursor: pointer;
+        }
+
+        .badge {
+            font-size: 0.85em;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: rgba(0, 0, 0, 0.025);
+        }
+
+        .feature-text {
+            white-space: pre-line;
+        }
+
+        .status-active {
+            color: #198754;
+        }
+
+        .status-inactive {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid mt-4">
+        <!-- Header and Plan Selection -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <h4 class="fw-bold">
+                    <i class="bi bi-box-seam me-2"></i>Plan Configuration
+                </h4>
+            </div>
+            <div class="col-md-6 text-end">
+                <select id="planSelect" class="form-select w-auto d-inline" onchange="loadPlanData()">
+                    <option value="">Select Plan</option>
+                    <option value="1">Silver</option>
+                    <option value="2">Gold</option>
+                    <option value="3">Platinum</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Plan Pricing Section -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">
+                    <i class="bi bi-cash-coin me-2"></i>Plan Pricing
+                </h6>
+                <button class="btn btn-sm btn-primary" onclick="openAddPricingModal()">
+                    <i class="bi bi-plus-circle"></i> Add Pricing
+                </button>
+            </div>
+            <div class="card-body table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Channel</th>
+                            <th>Credits / Msg</th>
+                            <th>Cost / Credit</th>
+                            <th>Effective From</th>
+                            <th>Effective To</th>
+                            <th>Status</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pricingTableBody">
+                        <!-- Pricing data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Plan Features Section -->
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">
+                    <i class="bi bi-list-check me-2"></i>Plan Features
+                </h6>
+                <button class="btn btn-sm btn-success" onclick="openAddFeatureModal()">
+                    <i class="bi bi-plus-circle"></i> Add Feature
+                </button>
+            </div>
+            <div class="card-body table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Order</th>
+                            <th>Feature</th>
+                            <th>Status</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="featuresTableBody">
+                        <!-- Features data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature Modal -->
+    <div class="modal fade" id="featureModal" tabindex="-1">
+        <div class="modal-dialog modal-md modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="featureModalTitle">
+                        <i class="bi bi-list-check me-2"></i>Add Feature
+                    </h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="featureForm">
+                        <input type="hidden" id="featureId">
+                        <input type="hidden" id="planIdForFeature">
+
+                        <div class="mb-3">
+                            <label class="form-label">Feature Text</label>
+                            <textarea class="form-control" id="featureText" rows="3"
+                                      placeholder="Enter feature description" required></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Display Order</label>
+                                <input type="number" class="form-control" id="displayOrder"
+                                       placeholder="1" min="1" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Status</label>
+                                <select class="form-select" id="featureStatus">
+                                    <option value="Y">Active</option>
+                                    <option value="N">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </button>
+                    <button class="btn btn-success" onclick="saveFeature()">
+                        <i class="bi bi-save"></i> Save Feature
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pricing Modal -->
+    <div class="modal fade" id="pricingModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="pricingModalTitle">
+                        <i class="bi bi-plus-circle me-2"></i>Add Pricing
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="pricingForm">
+                        <input type="hidden" id="pricingId">
+                        <input type="hidden" id="planIdForPricing">
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Channel</label>
+                                <select class="form-select" id="channel" required>
+                                    <option value="">Select Channel</option>
+                                    <option value="SMS">SMS</option>
+                                    <option value="WhatsApp">WhatsApp</option>
+                                    <option value="Email">Email</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Credits Per Message</label>
+                                <input type="number" class="form-control" id="creditsPerMessage"
+                                       placeholder="e.g. 1" min="1" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Cost Per Credit</label>
+                                <input type="number" step="0.01" class="form-control" id="costPerCredit"
+                                       placeholder="e.g. 0.25" min="0" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Effective From</label>
+                                <input type="date" class="form-control" id="effectiveFrom" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Effective To</label>
+                                <input type="date" class="form-control" id="effectiveTo" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Status</label>
+                                <select class="form-select" id="pricingStatus">
+                                    <option value="Y">Active</option>
+                                    <option value="N">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-1"></i>Cancel
+                    </button>
+                    <button class="btn btn-success" onclick="savePricing()">
+                        <i class="bi bi-save me-1"></i>Save
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Confirm Delete
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete this item?</p>
+                    <input type="hidden" id="deleteItemId">
+                    <input type="hidden" id="deleteType"> <!-- 'pricing' or 'feature' -->
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Sample data storage (in a real app, this would come from API/database)
+        let plansData = {
+            '1': {
+                name: 'Silver',
+                pricing: [
+                    {
+                        PricingID: 1,
+                        PlanID: 1,
+                        Channel: 'SMS',
+                        CreditsPerMessage: 1,
+                        CostPerCredit: 0.25,
+                        EffectiveFrom: '2025-01-01',
+                        EffectiveTo: '2025-12-31',
+                        IsActive: 'Y'
+                    },
+                    {
+                        PricingID: 2,
+                        PlanID: 1,
+                        Channel: 'Email',
+                        CreditsPerMessage: 1,
+                        CostPerCredit: 0.15,
+                        EffectiveFrom: '2025-01-01',
+                        EffectiveTo: '2025-12-31',
+                        IsActive: 'Y'
+                    }
+                ],
+                features: [
+                    {
+                        FeatureID: 1,
+                        PlanID: 1,
+                        FeatureText: '1000 SMS credits per month',
+                        DisplayOrder: 1,
+                        IsActive: 'Y'
+                    },
+                    {
+                        FeatureID: 2,
+                        PlanID: 1,
+                        FeatureText: '500 Email credits per month',
+                        DisplayOrder: 2,
+                        IsActive: 'Y'
+                    }
+                ]
+            },
+            '2': {
+                name: 'Gold',
+                pricing: [
+                    {
+                        PricingID: 3,
+                        PlanID: 2,
+                        Channel: 'SMS',
+                        CreditsPerMessage: 1,
+                        CostPerCredit: 0.20,
+                        EffectiveFrom: '2025-01-01',
+                        EffectiveTo: '2025-12-31',
+                        IsActive: 'Y'
+                    },
+                    {
+                        PricingID: 4,
+                        PlanID: 2,
+                        Channel: 'WhatsApp',
+                        CreditsPerMessage: 2,
+                        CostPerCredit: 0.30,
+                        EffectiveFrom: '2025-01-01',
+                        EffectiveTo: '2025-12-31',
+                        IsActive: 'Y'
+                    }
+                ],
+                features: [
+                    {
+                        FeatureID: 3,
+                        PlanID: 2,
+                        FeatureText: '5000 SMS credits per month',
+                        DisplayOrder: 1,
+                        IsActive: 'Y'
+                    },
+                    {
+                        FeatureID: 4,
+                        PlanID: 2,
+                        FeatureText: '2000 WhatsApp credits per month',
+                        DisplayOrder: 2,
+                        IsActive: 'Y'
+                    }
+                ]
+            },
+            '3': {
+                name: 'Platinum',
+                pricing: [],
+                features: []
+            }
+        };
+
+        let currentPlanId = null;
+        let featureModalInstance = null;
+        let pricingModalInstance = null;
+        let deleteModalInstance = null;
+
+        // Initialize modals when DOM loads
+        document.addEventListener('DOMContentLoaded', function () {
+            featureModalInstance = new bootstrap.Modal(document.getElementById('featureModal'));
+            pricingModalInstance = new bootstrap.Modal(document.getElementById('pricingModal'));
+            deleteModalInstance = new bootstrap.Modal(document.getElementById('deleteModal'));
+
+            // Set default dates
+            const today = new Date().toISOString().split('T')[0];
+            const nextYear = new Date();
+            nextYear.setFullYear(nextYear.getFullYear() + 1);
+            const nextYearStr = nextYear.toISOString().split('T')[0];
+
+            document.getElementById('effectiveFrom').value = today;
+            document.getElementById('effectiveTo').value = nextYearStr;
+        });
+
+        // Load plan data when plan is selected
+        function loadPlanData() {
+            const planSelect = document.getElementById('planSelect');
+            currentPlanId = planSelect.value;
+
+            if (!currentPlanId) {
+                clearTables();
+                return;
+            }
+
+            const planData = plansData[currentPlanId];
+            updatePlanDisplay(planData);
+        }
+
+        function clearTables() {
+            document.getElementById('pricingTableBody').innerHTML =
+                '<tr><td colspan="7" class="text-center text-muted">Select a plan to view pricing</td></tr>';
+            document.getElementById('featuresTableBody').innerHTML =
+                '<tr><td colspan="4" class="text-center text-muted">Select a plan to view features</td></tr>';
+        }
+
+        function updatePlanDisplay(planData) {
+            // Update pricing table
+            const pricingTableBody = document.getElementById('pricingTableBody');
+            if (planData.pricing.length > 0) {
+                pricingTableBody.innerHTML = planData.pricing.map(pricing => `
+                        <tr>
+                            <td>${pricing.Channel}</td>
+                            <td>${pricing.CreditsPerMessage}</td>
+                            <td>$${pricing.CostPerCredit.toFixed(2)}</td>
+                            <td>${pricing.EffectiveFrom}</td>
+                            <td>${pricing.EffectiveTo}</td>
+                            <td>
+                                <span class="badge ${pricing.IsActive === 'Y' ? 'bg-success' : 'bg-danger'}">
+                                    ${pricing.IsActive === 'Y' ? 'Active' : 'Inactive'}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-outline-primary" onclick="editPricing(${pricing.PricingID})">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteItem(${pricing.PricingID}, 'pricing')">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+            } else {
+                pricingTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">
+                                No pricing data found. <a href="#" onclick="openAddPricingModal()" class="text-decoration-none">Add pricing</a>
+                            </td>
+                        </tr>`;
+            }
+
+            // Update features table
+            const featuresTableBody = document.getElementById('featuresTableBody');
+            if (planData.features.length > 0) {
+                // Sort features by DisplayOrder
+                const sortedFeatures = [...planData.features].sort((a, b) => a.DisplayOrder - b.DisplayOrder);
+
+                featuresTableBody.innerHTML = sortedFeatures.map(feature => `
+                        <tr>
+                            <td>${feature.DisplayOrder}</td>
+                            <td class="feature-text">${feature.FeatureText}</td>
+                            <td>
+                                <span class="badge ${feature.IsActive === 'Y' ? 'bg-success' : 'bg-danger'}">
+                                    ${feature.IsActive === 'Y' ? 'Active' : 'Inactive'}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-outline-primary" onclick="editFeature(${feature.FeatureID})">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteItem(${feature.FeatureID}, 'feature')">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+            } else {
+                featuresTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">
+                                No features found. <a href="#" onclick="openAddFeatureModal()" class="text-decoration-none">Add feature</a>
+                            </td>
+                        </tr>`;
+            }
+        }
+
+        // Feature Management Functions
+        function openAddFeatureModal() {
+            if (!currentPlanId) {
+                alert('Please select a plan first');
+                return;
+            }
+
+            document.getElementById('featureModalTitle').innerHTML =
+                '<i class="bi bi-list-check me-2"></i>Add Feature for ' + plansData[currentPlanId].name;
+
+            // Reset form
+            document.getElementById('featureForm').reset();
+            document.getElementById('featureId').value = '';
+            document.getElementById('planIdForFeature').value = currentPlanId;
+            document.getElementById('displayOrder').value = (plansData[currentPlanId].features.length + 1);
+
+            featureModalInstance.show();
+        }
+
+        function editFeature(featureId) {
+            if (!currentPlanId) return;
+
+            const feature = plansData[currentPlanId].features.find(f => f.FeatureID == featureId);
+            if (!feature) return;
+
+            document.getElementById('featureModalTitle').innerHTML =
+                '<i class="bi bi-list-check me-2"></i>Edit Feature';
+
+            document.getElementById('featureId').value = feature.FeatureID;
+            document.getElementById('planIdForFeature').value = feature.PlanID;
+            document.getElementById('featureText').value = feature.FeatureText;
+            document.getElementById('displayOrder').value = feature.DisplayOrder;
+            document.getElementById('featureStatus').value = feature.IsActive;
+
+            featureModalInstance.show();
+        }
+
+        function saveFeature() {
+            const featureId = document.getElementById('featureId').value;
+            const planId = document.getElementById('planIdForFeature').value;
+            const featureText = document.getElementById('featureText').value.trim();
+            const displayOrder = parseInt(document.getElementById('displayOrder').value);
+            const status = document.getElementById('featureStatus').value;
+
+            if (!featureText) {
+                alert('Please enter feature text');
+                return;
+            }
+
+            if (!planId) {
+                alert('Plan not selected');
+                return;
+            }
+
+            const planData = plansData[planId];
+
+            if (featureId) {
+                // Edit existing feature
+                const featureIndex = planData.features.findIndex(f => f.FeatureID == featureId);
+                if (featureIndex !== -1) {
+                    planData.features[featureIndex] = {
+                        FeatureID: parseInt(featureId),
+                        PlanID: parseInt(planId),
+                        FeatureText: featureText,
+                        DisplayOrder: displayOrder,
+                        IsActive: status
+                    };
+                }
+            } else {
+                // Add new feature
+                const newId = Math.max(...planData.features.map(f => f.FeatureID), 0) + 1;
+                planData.features.push({
+                    FeatureID: newId,
+                    PlanID: parseInt(planId),
+                    FeatureText: featureText,
+                    DisplayOrder: displayOrder,
+                    IsActive: status
+                });
+            }
+
+            featureModalInstance.hide();
+            updatePlanDisplay(planData);
+        }
+
+        // Pricing Management Functions
+        function openAddPricingModal() {
+            if (!currentPlanId) {
+                alert('Please select a plan first');
+                return;
+            }
+
+            document.getElementById('pricingModalTitle').innerHTML =
+                '<i class="bi bi-plus-circle me-2"></i>Add Pricing for ' + plansData[currentPlanId].name;
+
+            // Reset form
+            document.getElementById('pricingForm').reset();
+            document.getElementById('pricingId').value = '';
+            document.getElementById('planIdForPricing').value = currentPlanId;
+
+            // Set default dates
+            const today = new Date().toISOString().split('T')[0];
+            const nextYear = new Date();
+            nextYear.setFullYear(nextYear.getFullYear() + 1);
+            const nextYearStr = nextYear.toISOString().split('T')[0];
+
+            document.getElementById('effectiveFrom').value = today;
+            document.getElementById('effectiveTo').value = nextYearStr;
+
+            pricingModalInstance.show();
+        }
+
+        function editPricing(pricingId) {
+            if (!currentPlanId) return;
+
+            const pricing = plansData[currentPlanId].pricing.find(p => p.PricingID == pricingId);
+            if (!pricing) return;
+
+            document.getElementById('pricingModalTitle').innerHTML =
+                '<i class="bi bi-pencil me-2"></i>Edit Pricing';
+
+            document.getElementById('pricingId').value = pricing.PricingID;
+            document.getElementById('planIdForPricing').value = pricing.PlanID;
+            document.getElementById('channel').value = pricing.Channel;
+            document.getElementById('creditsPerMessage').value = pricing.CreditsPerMessage;
+            document.getElementById('costPerCredit').value = pricing.CostPerCredit;
+            document.getElementById('effectiveFrom').value = pricing.EffectiveFrom;
+            document.getElementById('effectiveTo').value = pricing.EffectiveTo;
+            document.getElementById('pricingStatus').value = pricing.IsActive;
+
+            pricingModalInstance.show();
+        }
+
+        function savePricing() {
+            const pricingId = document.getElementById('pricingId').value;
+            const planId = document.getElementById('planIdForPricing').value;
+            const channel = document.getElementById('channel').value;
+            const creditsPerMessage = parseInt(document.getElementById('creditsPerMessage').value);
+            const costPerCredit = parseFloat(document.getElementById('costPerCredit').value);
+            const effectiveFrom = document.getElementById('effectiveFrom').value;
+            const effectiveTo = document.getElementById('effectiveTo').value;
+            const status = document.getElementById('pricingStatus').value;
+
+            if (!channel || !creditsPerMessage || !costPerCredit || !effectiveFrom || !effectiveTo) {
+                alert('Please fill all required fields');
+                return;
+            }
+
+            if (!planId) {
+                alert('Plan not selected');
+                return;
+            }
+
+            const planData = plansData[planId];
+
+            if (pricingId) {
+                // Edit existing pricing
+                const pricingIndex = planData.pricing.findIndex(p => p.PricingID == pricingId);
+                if (pricingIndex !== -1) {
+                    planData.pricing[pricingIndex] = {
+                        PricingID: parseInt(pricingId),
+                        PlanID: parseInt(planId),
+                        Channel: channel,
+                        CreditsPerMessage: creditsPerMessage,
+                        CostPerCredit: costPerCredit,
+                        EffectiveFrom: effectiveFrom,
+                        EffectiveTo: effectiveTo,
+                        IsActive: status
+                    };
+                }
+            } else {
+                // Add new pricing
+                const newId = Math.max(...planData.pricing.map(p => p.PricingID), 0) + 1;
+                planData.pricing.push({
+                    PricingID: newId,
+                    PlanID: parseInt(planId),
+                    Channel: channel,
+                    CreditsPerMessage: creditsPerMessage,
+                    CostPerCredit: costPerCredit,
+                    EffectiveFrom: effectiveFrom,
+                    EffectiveTo: effectiveTo,
+                    IsActive: status
+                });
+            }
+
+            pricingModalInstance.hide();
+            updatePlanDisplay(planData);
+        }
+
+        // Delete Functions
+        function deleteItem(itemId, type) {
+            if (!confirm('Are you sure you want to delete this item?')) {
+                return;
+            }
+
+            if (!currentPlanId) return;
+
+            const planData = plansData[currentPlanId];
+
+            if (type === 'feature') {
+                planData.features = planData.features.filter(f => f.FeatureID != itemId);
+            } else if (type === 'pricing') {
+                planData.pricing = planData.pricing.filter(p => p.PricingID != itemId);
+            }
+
+            updatePlanDisplay(planData);
+        }
+
+        // For modal-based delete confirmation (alternative method)
+        function openDeleteModal(itemId, type) {
+            document.getElementById('deleteItemId').value = itemId;
+            document.getElementById('deleteType').value = type;
+            deleteModalInstance.show();
+        }
+
+        function confirmDelete() {
+            const itemId = document.getElementById('deleteItemId').value;
+            const type = document.getElementById('deleteType').value;
+
+            if (!currentPlanId) return;
+
+            const planData = plansData[currentPlanId];
+
+            if (type === 'feature') {
+                planData.features = planData.features.filter(f => f.FeatureID != itemId);
+            } else if (type === 'pricing') {
+                planData.pricing = planData.pricing.filter(p => p.PricingID != itemId);
+            }
+
+            deleteModalInstance.hide();
+            updatePlanDisplay(planData);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1742 @@
+﻿<div class="container-fluid">
+    <div class="row mt-2">
+        <div class="col-12">
+            <div class="card p-2 rounded shadow-sm">
+                <div class="row">
+                    <div class="col-md-6 d-flex align-items-center">
+                        <h3 id="doctitle"><b>Bill Of Material</b></h3>
+                    </div>
+                    <div class="col-md-6 d-flex justify-content-end align-items-center flex-wrap">
+                        @if (ViewBag.BtnAuth != null)
+                        {
+
+                            <!-- Button Rendering Logic -->
+                            @foreach (var item in (List<Dictionary<string, object>>)ViewBag.BtnAuth)
+                            {
+                                var btnName = item["BtnName"]?.ToString().Trim();
+                                var btnauth = item["Auth"]?.ToString();
+                                var icon = item["Icon"]?.ToString();
+                                var ColorClass = item["ColorClass"]?.ToString();
+                                if (btnauth == "Y" && !string.IsNullOrEmpty(btnName))
+                                {
+                                    switch (btnName)
+                                    {
+                                       @*case "Bulk Upload":
+                                            <button id="btnBulkUpload" data-bs-toggle="modal" data-bs-target="#bulkUploadModal" class="btn @ColorClass mb-1  me-2 mb-1">
+                                                <i class="@icon"></i> @btnName
+                                            </button>
+                                            break; *@
+                                        case "Find":
+                                            <button id="btnFind" data-bs-toggle="modal" data-bs-target="#receiptListModal" class="btn @ColorClass mb-1  me-2 mb-1">
+                                                <i class="@icon"></i> @btnName
+                                            </button>
+                                            break;
+                                        case "Attachments":
+                                            <button id="Attachments" data-bs-toggle="modal" data-bs-target="#Attachment" class="btn @ColorClass mb-1   me-2 mb-1">
+                                                <i class="@icon"></i> @btnName
+                                            </button>
+                                            break;
+                                        case "Export":
+                                            <button id="btnPdf" class="btn btn-outline-danger me-2 mb-1">
+                                                <i class="bi bi-file-pdf me-1"></i> PDF
+                                            </button>
+                                            <button id="btnExcel" class="btn btn-outline-success me-2 mb-1">
+                                                <i class="bi bi-file-earmark-excel me-1"></i> EXCEL
+                                            </button>
+                                            <button id="btnCSV" class="btn btn-outline-success me-2 mb-1">
+                                                <i class="bi bi-file-earmark-excel me-1"></i> CSV
+                                            </button>
+                                            break;
+                                        @* case "Copy From":
+                                            <button id="btnCopyFrom" class="btn @ColorClass mb-1  me-2 mb-1">
+                                                <i class="@icon"></i> @btnName
+                                            </button>
+                                            break;
+                                        case "Copy To":
+                                            <button id="btnCopyFrom" class="btn @ColorClass mb-1  me-2 mb-1">
+                                                <i class="@icon"></i> @btnName
+                                            </button>
+                                            break; *@
+                                        default:
+
+                                            break;
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            <div class="alert alert-primary" role="alert">
+                                
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 mt-3">
+            <div class="card p-3 rounded shadow-sm">
+                <!-- Action Buttons -->
+                <div class="row mb-3">
+                    <div class="col-12 d-flex justify-content-end flex-wrap">
+                        @if (ViewBag.BtnAuth != null)
+                        {
+                            <!-- Button Rendering Logic -->
+                            @foreach (var item in (List<Dictionary<string, object>>)ViewBag.BtnAuth)
+                            {
+                                var btnName = item["BtnName"]?.ToString().Trim();
+                                var btnauth = item["Auth"]?.ToString();
+                                var icon = item["Icon"]?.ToString();
+                                var ColorClass = item["ColorClass"]?.ToString();
+
+                                if (btnauth == "Y" && !string.IsNullOrEmpty(btnName))
+                                {
+                                    switch (btnName)
+                                    {
+                                        case "Save":
+                                            <button id="btnSave" data-action="create" data-item-id="" class="btn @ColorClass mb-1  me-2">
+                                                <i class="@icon"></i>@btnName
+                                            </button>
+                                            break;
+                                        @*    case "Update":
+                                            <button id="btnUpdate" data-action="update" class="btn @ColorClass mb-1  me-2" disabled>
+                                                <i class="@icon"></i> @btnName
+                                            </button>
+                                            break; *@
+                                        case "Park":
+                                            <button id="btnPark" class="btn @ColorClass mb-1  me-2">
+                                                <i class="@icon"></i> @btnName
+                                            </button>
+                                            break;
+                                        case "Resume":
+                                            <button id="btnResume" data-bs-toggle="modal" data-bs-target="#ResumeModal" class="btn @ColorClass mb-1  me-2">
+                                                <i class="@icon"></i> @btnName
+                                            </button>
+                                            break;
+                                        case "Print":
+                                            <button id="btnPrint" data-bs-toggle="modal" data-bs-target="#PrintModal" class="btn @ColorClass mb-1   me-2" disabled>
+                                                <i class="@icon"></i>@btnName
+                                            </button>
+                                            break;
+                                        case "Delete":
+                                            <button id="btnDelete" data-action="create" data-item-id="" class="btn @ColorClass mb-1  me-2" disabled>
+                                                <i class="@icon"></i>@btnName
+                                            </button>
+                                            break;
+                                        case "Reset":
+                                            <button id="btnReset" class="btn @ColorClass mb-1   me-2">
+                                                <i class="@icon"></i> Reset
+                                            </button>
+                                            break;
+                                        default:
+                                            break;
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            <div class="alert alert-primary" role="alert">
+                                
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Header Information -->
+                <div class="row">
+                    <div class="col-md-3 col-6 mb-2" hidden>
+                        <input id="DocumentEntry" hidden class="form-control" type="text" readonly />
+                        <input id="doctype" type="text" hidden value="BOM" class="form-control" />
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label for="ItemCode">Item Code</label>
+                        <div class="input-group">
+                            <input id="ItemCode" class="form-control" type="text" data-id="" />
+                            <button class="btn btn-primary " id="RefetchItems" data-bs-toggle="modal" data-bs-target="#itemListModal"><i class="bi bi-search"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <label for="ItemName">Item Name</label>
+                        <input id="ItemName" class="form-control" type="text" />
+                    </div>
+                    <div class="col-md-1 mb-2">
+                        <label for="Quantity">Quantity</label>
+                        <input id="Quantity" class="form-control text-end" value="1" type="number" />
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label for="Uom">Uom</label>
+                        <select id="Uom" class="form-select">
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label for="WhsCode">Warehouse</label>
+                        <select id="WhsCode" class="form-select">
+                        </select>
+                    </div>
+                    <div class="col-md-1 mb-2">
+                        <label for="Cost">Cost</label>
+                        <input id="Cost" class="form-control text-end" readonly value="0" type="number" />
+                    </div>
+                    <div class="col-md-1 mb-2">
+                        <label for="Amount">Value</label>
+                        <input id="Amount" class="form-control text-end" readonly value="0" type="number" />
+                    </div>
+
+
+                </div>
+                <!-- Line Items -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="table-responsive">
+                            <table class="table  table-hover table-hover" id="mainitemtable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th nowrap>Sr No</th>
+                                        <th nowrap>Delete</th>
+                                        <th nowrap>Item Code</th>
+                                        <th nowrap>Item Name</th>
+                                        <th nowrap>Quantity</th>
+                                        <th nowrap>UOM</th>
+                                        <th nowrap>Warehouse</th>
+                                        <th nowrap>Cost</th>
+                                        <th nowrap>Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr data-id='' class="line-item">
+                                        <td>1</td>
+                                        <td class="text-center">
+                                            <button class="btn btn-sm btn-outline-danger remove-line" data-id='' disabled>
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                        <td>
+                                            <div class="input-group" >
+                                                <input data-id='' type="text" class="form-control form-control-sm ItemCode" placeholder="Item Code">
+                                                <button class="btn btn-sm btn-outline-secondary openmodal" type="button" data-bs-toggle="modal" data-bs-target="#itemSearchModal">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                        <td><input  type="text" class="form-control form-control-sm ItemName"></td>
+                                        <td><input  type="number" class="form-control form-control-sm text-end Quantity" min="0" value="1" step="1"></td>
+                                        <td>
+                                            <select  class="form-select form-select-sm ItemUOM">
+                                                <option value="">Select</option>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm WhsCode">
+                                                <option value="">Select</option>
+                                                <!-- Will be populated dynamically -->
+                                            </select>
+                                        </td>
+                                        <td><input  type="number" class="form-control form-control-sm text-end Price" value="0" min="0" step="1"></td>
+                                        <td><input  type="number" class="form-control form-control-sm text-end  Value" readonly style="background-color:purple!important; color:white!important" value="0" min="0" step="1"></td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="8" class="text-end">Total:</td>
+                                        <td id="valuetotal" class="text-end ">0.00</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="col-12 text-end mt-2">
+                        @if (ViewBag.BtnAuth != null)
+                        {
+                            <!-- Button Rendering Logic -->
+                            @foreach (var item in (List<Dictionary<string, object>>)ViewBag.BtnAuth)
+                            {
+                                var btnName = item["BtnName"]?.ToString().Trim();
+                                var btnauth = item["Auth"]?.ToString();
+                                var icon = item["Icon"]?.ToString();
+                                var ColorClass = item["ColorClass"]?.ToString();
+
+                                if (btnauth == "Y" && !string.IsNullOrEmpty(btnName))
+                                {
+                                    switch (btnName)
+                                    {
+                                        case "Add New Line":
+                                            <button class="btn @ColorClass mb-1 " id="btnAddLine"><i class="@icon"></i> @btnName</button>
+                                            break;
+                                        default:
+                                            break;
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            <div class="alert alert-primary" role="alert">
+                                
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+<!-- Receipt List Modal -->
+<div class="modal fade" id="receiptListModal" tabindex="-1" aria-labelledby="receiptListModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="receiptListModalLabel">Bill Of Material List</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                @* <div class="row mb-2"> *@
+                @*     <div class="col-md-3  mb-2"> *@
+                @*         <label for="fdocid" class="form-label">Document Number</label> *@
+                @*         <input id="fdocid" class="form-control" type="text" /> *@
+                @*     </div> *@
+                @*     <div class="col-md-3  mb-2"> *@
+                @*         <label for="frefno" class="form-label">Ref Number</label> *@
+                @*         <input id="frefno" class="form-control" type="text" /> *@
+                @*     </div> *@
+                @*     <div class="col-md-3  mb-2"> *@
+                @*         <label for="ffromdate" class="form-label ">From Date</label> *@
+                @*         <input id="ffromdate" class="form-control datepicker" type="date" /> *@
+                @*     </div> *@
+                @*     <div class="col-md-3  mb-2"> *@
+                @*         <label for="ftodate" class="form-label">To Date</label> *@
+                @*         <input id="ftodate" class="form-control datepicker" type="date" /> *@
+                @*     </div> *@
+                @*     <div class="col-md-12  mb-2 text-end   mt-3 "> *@
+                @*         <button class="btn btn-outline-primary me-2" id="FindBtnSearch"><i class="bi bi-search me-2"></i>Find</button> *@
+                @*         <button class="btn btn-outline-secondary me-2" id="FindBtnReset"><i class="bi bi-arrow-counterclockwise me-2"></i>Reset</button> *@
+                @*     </div> *@
+                @* </div> *@
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped w-100 display nowrap" id="receiptListTable">
+                        <thead>
+                            <tr>
+                                <th>Action</th>
+                                <th>Sr No</th>
+                                <th>Item Code</th>
+                                <th>Item Name</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Item Search Modal -->
+<div class="modal fade" id="itemSearchModal" tabindex="-1" aria-labelledby="itemSearchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="itemSearchModalLabel">Item Search</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="col-md-12 text-end mb-3">
+                    <button class="btn btn-primary refreshitems">Refresh Items</button>
+                </div>
+                <div class="table-responsive ">
+                    <table class="table table-bordered table-striped table-hover w-100" id="itemSearchTable">
+                        <thead>
+                            <tr>
+                                <th width="5%">Select</th>
+                                <th width="15%">Item Code</th>
+                                <th width="15%" hidden>EAN Code</th>
+                                <th width="30%">Item Name</th>
+                                <th width="15%">UOM</th>
+                                <th width="15%">HSN</th>
+                                <th width="20%">Group</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Will be populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Item List Modal -->
+<div class="modal fade" id="itemListModal" tabindex="-1" aria-labelledby="priceListMasterModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="priceListMasterModalLabel">Item Master</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="col-md-12 text-end mb-3">
+                    <button class="btn btn-primary mianrefreshitems">Refresh Items</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped table-hover w-100 nowrap" id="ItemMaster_tbl">
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function() {
+        // Initialize variables
+        let currentDocEntry = null;
+        let isEditMode = false;
+        let selectedRowIndex = null;
+        let selectedItemId = null;
+        // Initialize date pickers
+        $('.datepicker').val(new Date().toISOString().split('T')[0]);
+        $('#btnAddLine').click(function() {
+            addNewLineItem();
+        });
+        // Save document
+        $('#btnSave').click(function () {
+            savedocument("S");
+        });
+        // Save document
+        $('#btnPark').click(function () {
+            savedocument("P");
+        });
+        $('#btnUpdate').click(function() {
+            savedocument();
+        });
+        $('#btnDelete').click(function() {
+            deleteDoc();
+        });
+
+        function deleteDoc(){
+          var id = $('#DocumentEntry').val();
+            if(!id){
+                Notify('error', 'Document Entry is required for deletion','');
+                return;
+            }
+             Swal.fire({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("DELETEBOM", "Production")',
+                        type: 'POST',
+                        data: { id: $("#DocumentEntry").val() },
+                        beforeSend: function() {
+                            $('#btnDelete').prop('disabled', true).html('<i class="bi bi-hourglass"></i> Deleting...');
+                        },
+                        success: function(response) {
+                            if (response && response.success) {
+                                Notify('success', 'Success', response.message || 'Document deleted successfully!');
+                                 resetForm();
+                            } else {
+                                Notify('warning', 'Warning', response.message || 'Document deleted successfully!');
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            const errorMessage = xhr.responseJSON?.message || xhr.responseText || 'Error deleting Document';
+                            Notify('error', 'Error', errorMessage);
+                        },
+                        complete: function() {
+                            $('#btnDelete').prop('disabled', false).html('<i class="bi bi-trash"></i> Delete');
+                        }
+                    });
+                }
+            });
+        }
+        $('#btnReset').click(function() {
+            resetForm();
+        });
+
+        //Calculation
+        {
+            // Calculation
+            $(document).on("input", ".Quantity, .Price", function () {
+                var row = $(this).closest("tr");
+                var Qty = parseFloat(row.find(".Quantity").val()) || 0;
+                var Price = parseFloat(row.find(".Price").val()) || 0;
+                var value = Qty * Price;
+                row.find(".Value").val(value.toFixed(2));
+                calculatetotal();
+            });
+            function calculatetotal() {
+                var totalvalue = 0;
+                $("#mainitemtable tbody tr").each(function () {
+                    var val = parseFloat($(this).find(".Value").val()) || 0;
+                    totalvalue += val;
+                });
+                $("#valuetotal").text(totalvalue.toFixed(2));
+                $("#Amount").val(totalvalue.toFixed(2));
+                var Qty = $("#Quantity").val() || 0;
+                $("#Cost").val((totalvalue / Qty).toFixed(2))
+            }
+            $("#Quantity").on("input", function () {
+                calculatetotal()
+            })
+        }
+        //Main Item Search
+        {
+
+                 $('.mianrefreshitems').click(function() {
+                    loadItemMasterTable()
+                });
+                function loadItemMasterTable() {
+                        $.ajax({
+                            type: "GET",
+                            url: '@Url.Action("GETBOMITEMLIST", "Production")',
+                            contentType: "application/json; charset=utf-8",
+                            cache: false,
+                            success: function(data) {
+                                ItemData=[];
+                                ItemData=data;
+                                applyItemMasterDatatable(data);
+                            },
+                            error: function(xhr) {
+                                Notify('error', 'Error', xhr.responseText || 'Error loading items');
+                            }
+                        });
+                    }
+                loadItemMasterTable()
+                function applyItemMasterDatatable(jsonData) {
+                        const tableId = '#ItemMaster_tbl';
+                        if ($.fn.DataTable.isDataTable(tableId)) {
+                            $(tableId).DataTable().destroy();
+                            $(tableId).empty(); // Clear the table
+                        }
+                        $(tableId).DataTable({
+                            data: jsonData,
+                            responsive: {
+                            details: {
+                                display: $.fn.dataTable.Responsive.display.modal({
+                                    header: function(row) {
+                                        return 'Details for ' + row.data().ItemName;
+                                    }
+                                }),
+                                renderer: $.fn.dataTable.Responsive.renderer.tableAll({
+                                    tableClass: 'table'
+                                })
+                            }
+                        },
+                        dom: 'lrtip', // Simpler controls
+                        initComplete: function() {
+                            // Adjust modal height after table initialization
+                            $('.modal').css('max-height', $(window).height() * 0.9);
+                            $('.modal-body').css('overflow-y', 'auto');
+                        },
+                                columns: [
+            {
+                data: null,
+                title: "Sr No",
+                render: function(data, type, row, meta) {
+                    return meta.row + 1;
+                },
+                className: "text-center",
+                orderable: false
+            },
+            {
+                data: null,
+                title: "Action",
+                className: "text-center nowrap",
+                orderable: false,
+                render: function(data, type, row) {
+                    return `
+                    <div class="d-flex justify-content-center gap-1">
+                        <button class="btn btn-sm btn-primary item-edit" title="Edit" data-id="${row.ItemID}">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                    </div>`;
+                }
+            },
+                { data: "ItemCode", title: "Item Code" },
+            { data: "ItemName", title: "Item Name" },
+            { data: "EanCode", className: "d-none", visible: false , title: "EAN Code" },
+            { data: "UomCode", title: "UOM Code" },
+            { data: "ItmGrpNam", title: "Item Group" },
+            { data: "HSNCode", title: "HSN" },
+            {
+                data: "SaleItem",
+                title: "Sale Item",
+                render: function(data) {
+                    return data === "Y" ? "Yes" : "No";
+                }
+            },
+            {
+                    data: "InvItem",
+                title: "Inv Item",
+                render: function(data) {
+                    return data === "Y" ? "Yes" : "No";
+                }
+            },
+            {
+                data: "PurItem",
+                title: "Pur Item",
+                render: function(data) {
+                    return data === "Y" ? "Yes" : "No";
+                }
+            },
+            { data: "TaxCode", title: "Tax Code" },
+            {
+                data: "TypeOfSupp",
+                title: "Type Of Supply",
+                render: function(data) {
+                    return data === "G" ? "Goods" :
+                            data === "S" ? "Service" : "Capital Goods";
+                }
+            },
+            {
+                data: "IsActive",
+                title: "Status",
+                render: function(data) {
+                    return data === "A" ? "Active" : "Inactive";
+                }
+            },
+            {
+                    data: "IsActiveFrmDate",
+                title: "Active From",
+                render: function(data) {
+                    return data ? data : '';
+                }
+            },
+            {
+                    data: "IsActiveToDate",
+                title: "Active To",
+                render: function(data) {
+                    return data ? data : '';
+                }
+            }
+        ] ,    responsive: true,
+                    dom: '<"top"lf>rt<"bottom"ip><"clear">',
+                    lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All"]],
+                    language: {
+                        lengthMenu: "Show _MENU_ entries",
+                        info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                        infoEmpty: "Showing 0 to 0 of 0 entries",
+                        infoFiltered: "(filtered from _MAX_ total entries)"
+                    },
+                    createdRow: function(row, data, dataIndex) {
+                        $(row).attr('data-id', data.ItemID);
+                    }
+                });
+            }
+                //Item Search
+                var $activeInput = null;
+                $(document).on('input', "#ItemCode,#ItemName", function () {
+                        var $input = $(this);
+                        $activeInput = $(this);
+                    var value = $input.val().toLowerCase().replace(/_/g, ' ');
+                    var suggestions = [];
+                    // Check if the suggestion container already exists, if not, create it
+                    var suggestionContainerId = 'ItemSuggestions-' + $input.closest('tr').index();
+                    if (!$('#' + suggestionContainerId).length) {
+                        $('<div id="' + suggestionContainerId + '" class="suggestions-container"></div>').appendTo('body');
+                    }
+                    // Get the container element
+                    var $suggestionContainer = $('#' + suggestionContainerId);
+                    $suggestionContainer.empty(); // Clear previous suggestions
+                    // Check if ItemDetail exists and is an array
+                    if (Array.isArray(ItemData) && ItemData.length > 0) {
+                        if (value.length > 0) {
+                            var searchTokens = value.split(/\s+/);
+                            // Filter suggestions based on universal search (match all tokens)
+                                suggestions = ItemData.filter(function (data) {
+                                if (data && typeof data === 'object') {
+                                        var code = (data.ItemCode || '').toLowerCase();
+                                            var name = (data.ItemName || '').toLowerCase();
+                                    var allTokens = code.split(/\s+|[_-]+/).concat(name.split(/\s+|[_-]+/));
+                                    return searchTokens.every(function (token) {
+                                        return allTokens.some(function (itemToken) {
+                                            return itemToken.includes(token);
+                                        });
+                                    });
+                                }
+                                return false;
+                            }).sort(function (a, b) {
+                                        return a.ItemName.localeCompare(b.ItemName);
+                            }).slice(0, 50); // Limit to 20 results
+                        }
+                        // Show suggestions if any
+                        if (suggestions.length > 0) {
+                            suggestions.forEach(function (data) {
+                                $suggestionContainer.append(
+                                            `<div class="suggestion-item itemset"  data-code="${data.ItemCode || ''}" data-id="${data.ItemID || ''}" data-name="${data.ItemName || ''}">
+                                            <span class="item-code"><b>${data.ItemCode || ''}</b></span> -
+                                            <span class="item-name"><b>${data.ItemName || ''}</b></span>
+                                    </div>`
+                                );
+                            });
+                            // Calculate the offset of the input field and position the suggestion box below it
+                            var offset = $input.offset();
+                            $suggestionContainer.css({
+                                top: offset.top + $input.outerHeight(),
+                                left: offset.left,
+                                width: $input.outerWidth(),
+                                position: 'absolute',
+                                "z-index": 1000,
+                            }).show();
+                        } else {
+                            $suggestionContainer.hide();
+                        }
+                    } else {
+                        console.error("Item Data is not defined or is empty");
+                        $suggestionContainer.hide();
+                    }
+                });
+                $(document).on('click', function (e) {
+                    if (!$(e.target).closest('.suggestions-container, .Item').length) {
+                        $('.suggestions-container').hide();
+                    }
+                });
+                $(document).on('click', '.itemset,.item-edit', function () {
+                    var selectedCode = $(this).data('code');
+                    var selectedName = $(this).data('name');
+                    var id = $(this).data('id');
+
+
+                            loadItemForEdit(id)
+                            LoadWhs(id,"")
+                            LoadUOMS(id,"")
+                    $(".suggestions-container").hide();
+                });
+                function loadItemForEdit(itemId) {
+                    $.ajax({
+                        type: "GET",
+                        url: '@Url.Action("GETITEMBYID", "Production")',
+                        data: { id: itemId },
+                        success: function(item) {
+                            if(item.success){
+                             var item = item.message[0];
+                                if (item) {
+                                      $("#ItemCode").val(item.ItemCode);
+                                      $("#ItemCode").attr("data-id",item.ItemID );
+                                      $("#ItemName").val(item.ItemName);
+                                      $("#Quantity").val(1);
+                                      $('#itemListModal').modal("hide")
+                                }
+                            }else{
+                              Notify('error', item.message,'');
+                            }
+                        },
+                        error: function(xhr) {
+                            Notify('error', 'Error', xhr.responseText || 'Error loading item');
+                        }
+                    });
+                }
+        }
+        // Function to add new line item
+        function addNewLineItem() {
+            const table = $('#mainitemtable tbody');
+            const lastRow = table.find('tr').last();
+            // Check if there is at least one row and its ItemCode is empty
+            if (lastRow.length && !lastRow.find('.ItemCode').val().trim()) {
+                lastRow.find('.ItemCode').focus();
+                return; // Stop execution if the previous row's ItemCode is empty
+            }
+            const rowCount = table.find('tr').length;
+            const newRow = `
+                <tr data-id='' class="line-item">
+                    <td>${rowCount+1}</td>
+                     <td class="text-center">
+                         <button class="btn btn-sm btn-outline-danger remove-line" data-id='' disabled>
+                             <i class="bi bi-trash"></i>
+                         </button>
+                     </td>
+                     <td>
+                         <div class="input-group" >
+                             <input data-id='' type="text" class="form-control form-control-sm ItemCode" placeholder="Item Code">
+                             <button class="btn btn-sm btn-outline-secondary openmodal" type="button" data-bs-toggle="modal" data-bs-target="#itemSearchModal">
+                                 <i class="bi bi-search"></i>
+                             </button>
+                         </div>
+                     </td>
+                     <td><input  type="text" class="form-control form-control-sm ItemName"></td>
+                     <td><input  type="number" class="form-control form-control-sm text-end Quantity" min="0" value="1" step="1"></td>
+                     <td>
+                         <select  class="form-select form-select-sm ItemUOM">
+                             <option value="">Select</option>
+                         </select>
+                     </td>
+                     <td>
+                        <select class="form-select form-select-sm WhsCode">
+                            <option value="">Select</option>
+                            <!-- Will be populated dynamically -->
+                        </select>
+                    </td>
+                    <td><input  type="number" class="form-control form-control-sm text-end Price" value="0" min="0" step="1"></td>
+                    <td><input  type="number" class="form-control form-control-sm text-end  Value" readonly  style="background-color:purple!important; color:white!important" value="0" min="0" step="1"></td>
+             </tr>
+            `;
+            table.append(newRow);
+            const newRowElement = table.find('tr').last();
+            newRowElement.find('.ItemCode').focus();
+            if (rowCount > 0) {
+                table.find('tr').each(function () {
+                    $(this).find('.remove-line').prop('disabled', false);
+                });
+            }
+        }
+       // Function to load warehouses
+        function LoadWhs(id,itemid) {
+            // AJAX call to get warehouses
+            $.ajax({
+                url: '@Url.Action("GETWHSUNLOKED", "Inventory")',
+                method: 'GET',
+                data:{id:id},
+                success: function(response) {
+                   response.forEach(function(whs) {
+                    $("#WhsCode").append(`<option data-code="${whs.WhsCode}"  data-stock="${parseFloat(whs.Stock).toFixed(2)}"  value="${whs.ID}">${whs.WhsCode} - ${whs.WhsName}</option>`);
+                    if(itemid){
+                        $("#WhsCode").val(itemid)
+                    }
+                });
+                },
+                error: function(xhr) {
+                   Notify('error', 'Error', xhr.responseText );
+                }
+            });
+        }
+        function loadWarehouses(id,row,flag,whsid) {
+            // AJAX call to get warehouses
+            $.ajax({
+                url: '@Url.Action("GETWHSUNLOKED", "Inventory")',
+                method: 'GET',
+                data:{id:id},
+                success: function(response) {
+                    window.warehouses = response;
+                    populateWarehouses(row.find('.WhsCode'), row, flag, whsid);
+                },
+                error: function(xhr) {
+                   Notify('error', 'Error', xhr.responseText );
+                }
+            });
+        }
+        function populateWarehouses(dropdown, row, flag, whsid) {
+            dropdown.empty();
+          //  dropdown.append('<option value="">Select Warehouse</option>');
+
+            if (window.warehouses) {
+                window.warehouses.forEach(function(whs) {
+                    dropdown.append(`<option data-code="${whs.WhsCode}"  data-stock="${parseFloat(whs.Stock).toFixed(2)}"  value="${whs.ID}">${whs.WhsCode} - ${whs.WhsName}</option>`);
+                });
+                if (flag !== "F") {
+                    row.find('.StockInWhs').val(parseFloat(row.find(".WhsCode option:selected").data("stock")).toFixed(2)||0);
+                }else{
+                    row.find('.WhsCode').val(whsid);
+                }
+            }
+        }
+        // Function to load warehouses
+function LoadUOMS(id,itemid) {
+     // AJAX call to get warehouses
+     $.ajax({
+         url: '@Url.Action("GETUOMBYITEM", "Inventory")',
+         method: 'GET',
+         data:{id:id},
+         success: function (response) {
+           
+             response.forEach(function (Uom) {
+                $("#Uom").append(`<option value="${Uom.UomID}">${Uom.UomCode}</option>`);
+             if(itemid){
+                 $("#Uom").val(itemid)
+             }
+         });
+         },
+         error: function(xhr) {
+            Notify('error', 'Error', xhr.responseText );
+         }
+     });
+ }
+              // Function to load warehouses
+        function LoadUOM(id, flag,row,uomid) {
+           $.ajax({
+               url: '@Url.Action("GETUOMBYITEM", "Inventory")',
+               method: 'GET',
+               data:{id,id},
+               success: function (response) {
+                   window.uoms = response;
+                   populateUOM(row, row.find('.ItemUOM'), flag, uomid);
+               },
+               error: function(xhr) {
+               Notify('error', 'Error', xhr.responseText );
+               }
+           });
+       }
+       // Function to populate warehouses dropdown
+       function populateUOM(row, dropdown, flag, uomid) {
+           dropdown.empty();
+           if (window.uoms) {
+               window.uoms.forEach(function(uom) {
+                   dropdown.append(`<option data-mrp="${uom.MRP}" data-discount="${uom.Discount}" data-netamt='${uom.NetAmount}' value="${uom.UomID}">${uom.UomCode}</option>`);
+               });
+               if(flag !=="F"){
+               } else {
+                   row.find('.ItemUOM').val(uomid);
+               }
+           }
+       }
+        function savedocument(flag) {
+            removeempty()
+            const headerData = getHeaderData();
+            const lineItems = getLineItems();
+            if (flag == "S") {
+               if (!validateForm(headerData, lineItems)) {
+                  return;
+               }
+            }
+            const data = {
+                header: headerData,
+                lines: lineItems
+            };
+            // AJAX call to save
+            $.ajax({
+                url: '@Url.Action("CREATEBOM", "Production")' + '?flag=' + flag + '&doctype=' + $("#doctype").val(),
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                beforeSend: function() {
+                    if (flag == "S") {
+                        $('#btnSave').prop('disabled', true).html('<i class="bi bi-hourglass"></i> Processing...');
+                    } else {
+                        $('#btnPark').prop('disabled', true).html('<i class="bi bi-p-circle"></i> Processing...');
+                    }
+                },
+                success: function(response) {
+                    if(response.success){
+                       Notify('success', response.message,'');
+                       currentDocEntry = response.docEntry;
+                       //$('#btnUpdate').prop('disabled', false);
+                       $('#btnDelete').prop('disabled', false);
+                       $('#btnCancel').prop('disabled', false);
+                       $('#DocumentEntry').val(response.docEntry);
+                       $('#addFilesButton').click();
+                       $("#btnReset").click();
+
+                    }else{
+                        Notify('error', 'Faild To Create ', response.message);
+                        if (flag == "S") {
+                            $('#btnSave').prop('disabled', false).html('<i class="bi bi-save"></i> Save');
+                        } else {
+                            $('#btnPark').prop('disabled', false).html('<i class="bi bi-p-circle"></i> Park');
+                        }
+                    }
+                },
+                error: function(xhr) {
+                    const errorMessage = xhr.responseText || 'Error loading ITEM GROUP';
+                    Notify('error', 'Error', errorMessage);
+                    if (flag == "S") {
+                        $('#btnSave').prop('disabled', false).html('<i class="bi bi-save"></i> Save');
+                    } else {
+                        $('#btnPark').prop('disabled', false).html('<i class="bi bi-p-circle"></i> Park');
+                    }
+                },complete: function() {
+                    if (flag == "S") {
+                        $('#btnSave').prop('disabled', false).html('<i class="bi bi-save"></i> Save');
+                    } else {
+                        $('#btnPark').prop('disabled', false).html('<i class="bi bi-p-circle"></i> Park');
+                    }
+                }
+            });
+        }
+        function removeempty(){
+            var tablerow= $('#mainitemtable tbody tr').length;
+            if(tablerow >1){
+                $('#mainitemtable tbody tr').each(function(){
+                     var row = $(this).closest("tr");
+                    if (row.length && !row.find('.ItemCode').val().trim()) {
+                        row.remove();
+                        return; // Stop execution if the previous row's ItemCode is empty
+                    }
+                });
+            }
+        }
+        function getHeaderData() {
+            return {
+                BOMID: $('#DocumentEntry').val() || null,
+                ItemID: $('#ItemCode').attr("data-id").toString()|| null,
+                ItemCode: $('#ItemCode').val(),
+                ItemName: $('#ItemName').val(),
+                Quantity: $('#Quantity').val(),
+                UomID: $('#Uom').val(),
+                Cost: $('#Cost').val(),
+                Amount: $('#Amount').val(),
+                WhsCode: $('#WhsCode option:selected').data("code"),
+                WhsID: $('#WhsCode').val(),
+            };
+        }
+        function getLineItems() {
+            const lineItems = [];
+            $('#mainitemtable tbody tr').each(function(index) {
+                const row = $(this);
+                lineItems.push({
+                    ID: row.attr('data-id').toString() || null,
+                    BOMID: null,
+                    ItemID: row.find('.ItemCode').data('id').toString()|| null,
+                    ItemCode: row.find('.ItemCode').val(),
+                    ItemName: row.find('.ItemName').val(),
+                    UOMID: row.find('.ItemUOM').val().toString()|| null,
+                    UOMCode: row.find('.ItemUOM option:selected').text(),
+                    WHSID: row.find('.WhsCode').val(),
+                    WhsCode: row.find('.WhsCode option:selected').data("code"),
+                    Quantity: parseFloat(row.find('.Quantity').val()).toString() ||"0",
+                    Price: row.find('.Price').val(),
+                    Amount: row.find('.Value').val(),
+                });
+            });
+            return lineItems;
+        }
+        function validateForm(header, lines) {
+            if (!header.ItemID) {
+                Notify('error', 'Item  is required','');
+                return false;
+            }
+            if (!header.Quantity) {
+                Notify('error', 'Quantity is required','');
+                return false;
+            }
+            if (!header.WhsCode) {
+                Notify('error', 'Warehouse is required','');
+                return false;
+            }
+
+            if (lines.length === 0) {
+                Notify('error', 'At least one item is required','');
+                return false;
+            }
+            var index= 1;
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+
+                if (!line.ItemCode) {
+                    Notify('error', `Item code is required for line ${index }`,'');
+                    return false;
+                }
+                if (!line.Quantity || line.Quantity <= 0 || line.Quantity == "NaN") {
+                    Notify('error', `Valid quantity is required for line ${index}`,'');
+                    return false;
+                }
+                if (!line.WhsCode) {
+                    Notify('error', `Warehouse is required for line ${index}`,'');
+                    return false;
+                }
+
+                index++;
+            }
+            return true;
+        }
+        function resetForm() {
+            currentDocEntry = null;
+            isEditMode = false;
+
+            // Reset header fields
+            $('#DocumentEntry').val('');
+            $('#ItemCode').val('');
+            $('#ItemCode').attr('data-id','');
+            $('#ItemName').val('');
+            $('#Quantity').val('0');
+            $('#Amount').val('0');
+            $('#valuetotal').text('0.00');
+            $('#Cost').val('0');
+            $('#WhsCode').html('');
+            $('#mainitemtable tbody').empty();
+            $('#Uom').empty();
+            addNewLineItem();
+            $('#btnSave').prop('disabled', false);
+            $('#btnPark').prop('disabled', false);
+            $('#btnPrint').prop('disabled', true);
+            $('#btnDelete').prop('disabled', true);
+            loadItemsForSelection()
+            loadItemMasterTable()
+        }
+        function formatDateForInput(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toISOString().split('T')[0];
+        }
+        $(document).on('click', '.remove-line', function() {
+            const row = $(this).closest('tr');
+            const table = $('#mainitemtable tbody');
+            const rowCount = table.find('tr').length;
+            var id = row.data("id");
+            if (rowCount > 1) {
+                if(id !=="" && id !==null&& id !==undefined){
+                     Swal.fire({
+                        title: 'Are you sure?',
+                        text: "You won't be able to revert this!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: 'Yes, delete it!'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            $.ajax({
+                                url: '@Url.Action("DELETEBOMITEM", "Production")',
+                                type: 'POST',
+                                data: { id:id },
+                                beforeSend: function() {
+                                    $('#btnDelete').prop('disabled', true)
+                                        .html('<i class="bi bi-hourglass"></i> Deleting...');
+                                },
+                                success: function(response) {
+                                    if (response?.success) {
+                                        Notify('success', 'Success', response.message || 'Ledger deleted!');
+                                        row.remove();
+                                    } else {
+                                        Notify('warning', 'Warning', response?.message || 'Delete failed');
+                                    }
+                                },
+                                error: function(xhr) {
+                                    const errorMessage = xhr.responseJSON?.message ||
+                                        xhr.responseText || 'Error deleting ledger';
+                                    Notify('error', 'Error', errorMessage);
+                                },
+                                complete: function() {
+                                    $('#btnDelete').prop('disabled', false)
+                                        .html('<i class="bi bi-trash"></i> Delete');
+                                }
+                            });
+                        }
+                    });
+                }else{
+                  row.remove();
+                }
+                table.find('tr').each(function(index) {
+                    $(this).find('td:first').text(index + 1);
+                });
+                if (table.find('tr').length === 1) {
+                    table.find('tr').first().find('.remove-line').prop('disabled', true);
+                }
+            } else {
+                Notify('warning', 'At least one item is required');
+            }
+        });
+        $(document).on('click', '.openmodal', function() {
+            selectedRowIndex = null;
+            selectedItemId = null;
+            const row = $(this).closest('tr');
+            selectedRowIndex = row.index();
+        });
+
+       // Item Search
+       {
+            $('.refreshitems').click(function() {
+                loadItemsForSelection();
+            });
+            var ItemData11 = [];
+            var $activeInput = null;
+             loadItemsForSelection()
+             function loadItemsForSelection() {
+                 $.ajax({
+                     url: '@Url.Action("GETBOMITEMLISTROWITEMS", "Production")',
+                     method: 'GET',
+                     success: function (response) {
+
+                         ItemData11 = [];
+                         ItemData11 = Array.isArray(response) ? response : [];
+                         if ($.fn.DataTable.isDataTable('#itemSearchTable')) {
+                             $('#itemSearchTable').DataTable().destroy();
+                             $('#itemSearchTable thead th').not(':first').find('input').remove();
+                         }
+                         const table = $('#itemSearchTable tbody');
+                         table.empty();
+                         response.forEach(function(item) {
+                             const row = `
+                                 <tr data-item-id="${item.ItemID}"
+                                     data-item-code="${item.ItemCode}"
+                                     data-item-eancode="${item.EanCode}"
+                                     data-item-name="${item.ItemName}"
+                                     data-item-uom="${item.UomCode}"
+                                     data-item-hsn="${item.HSNCode}">
+                                     <td class="text-center">
+                                         <button class="btn btn-sm btn-primary btnSelectItem">Select</button>
+                                     </td>
+                                     <td nowrap>${item.ItemCode}</td>
+                                     <td nowrap hidden>${item.EanCode}</td>
+                                     <td nowrap>${item.ItemName}</td>
+                                     <td nowrap>${item.UomCode}</td>
+                                     <td nowrap >${item.HSNCode}</td>
+                                     <td nowrap>${item.ItmGrpNam}</td>
+                                 </tr>
+                             `;
+                             table.append(row);
+                         });
+
+                         $('#itemSearchTable').DataTable({
+                            // dom: '<"top"f>rt<"bottom"lip><"clear">',
+                             initComplete: function() {
+                                 this.api().columns().every(function() {
+                                     var column = this;
+                                     var header = $(column.header());
+                                     if (header.index() === 0) return;
+                                     if (header.find('input').length === 0) {
+                                         var input = $('<input type="text" class="form-control form-control-sm" placeholder="Search..."/>')
+                                             .appendTo(header)
+                                             .on('keyup change clear', function() {
+                                                 if (column.search() !== this.value) {
+                                                     column.search(this.value).draw();
+                                                 }
+                                             });
+                                     }
+                                 });
+                             },
+                             columnDefs: [
+                                 { orderable: false, targets: 0 }, // Disable sorting for select button column
+                                 { searchable: false, targets: 0 } // Disable searching for select button column
+                             ],
+                             language: {
+                                 search: "Global Search:",
+                                 searchPlaceholder: "Search all columns..."
+                             },
+                             responsive: true
+                         });
+                         $('.dataTables_filter input').focus();
+                     },
+                     error: function(xhr, status, error) {
+                         console.error('Error loading items:', error);
+                         Notify('error', 'Failed to load items');
+                     }
+                 });
+             }
+             $(document).on('click', '.btnSelectItem', function() {
+                 const row = $(this).closest('tr');
+                 if (selectedRowIndex !== null) {
+                     const targetRow = $('#mainitemtable tbody tr').eq(selectedRowIndex);
+                     ValidateItem(row.data('item-id'), function (isValid) {
+                         if (isValid) {
+                             SetItem(row.data('item-id'), targetRow)
+                         }
+                     });
+                     $('#itemSearchModal').modal('hide');
+                 } else {
+                     Notify('warning', 'No target row selected','');
+                 }
+             });
+            // Function to create item suggestions based on input
+            function CreateItemList(inputClass) {
+                $(document).on('input', "#mainitemtable tbody tr td ." + inputClass, function () {
+                    var $input = $(this);
+                    $activeInput = $input;
+                    var value = $input.val().toLowerCase().replace(/_/g, ' ');
+                    var suggestions = [];
+                    var suggestionContainerId = 'ItemNameSuggestions-' + $input.closest('tr').index();
+                    if (!$('#' + suggestionContainerId).length) {
+                        $('<div id="' + suggestionContainerId + '" class="suggestions-container"></div>').appendTo('body');
+                    }
+                    var $suggestionContainer = $('#' + suggestionContainerId);
+                    $suggestionContainer.empty();
+
+                    if (Array.isArray(ItemData11) && ItemData11.length > 0) {
+                        if (value.length > 0) {
+                            var searchTokens = value.split(/\s+/);
+                            suggestions = ItemData11.filter(function (data) {
+                                if (data && typeof data === 'object') {
+                                    var code = (data.ItemCode || '').toLowerCase();
+                                    var name = (data.ItemName || '').toLowerCase();
+                                    var allTokens = code.split(/\s+|[_-]+/).concat(name.split(/\s+|[_-]+/));
+                                    return searchTokens.every(function (token) {
+                                        return allTokens.some(function (itemToken) {
+                                            return itemToken.includes(token);
+                                        });
+                                    });
+                                }
+                                return false;
+                            }).sort(function (a, b) {
+                                return a.ItemName.localeCompare(b.ItemName);
+                            }).slice(0, 20);
+                        }
+
+                        if (suggestions.length > 0) {
+                            suggestions.forEach(function (data) {
+                                $suggestionContainer.append(
+                                    `<div class="suggestion-item MItemList" data-code="${data.ItemCode || ''}" data-id="${data.ItemID || ''}" data-name="${data.ItemName || ''}">
+                                        <span class="supplier-code">${data.ItemCode || ''}</span> -
+                                        <span class="supplier-name">${data.ItemName || ''}</span>
+                                     </div>`
+                                );
+                            });
+
+                            var offset = $input.offset();
+                            $suggestionContainer.css({
+                                top: offset.top + $input.outerHeight(),
+                                left: offset.left,
+                                width: $input.outerWidth(),
+                                position: 'absolute',
+                                "z-index": 1000
+                            }).show();
+                        } else {
+                            $suggestionContainer.hide();
+                        }
+                    } else {
+                        console.error("ItemData is empty or not defined");
+                        $suggestionContainer.hide();
+                    }
+                });
+            }
+            CreateItemList("ItemCode");
+            CreateItemList("ItemName");
+            $(document).on('click', '.MItemList', function () {
+                var selectedCode = $(this).data('code');
+                var id = $(this).attr('data-id');
+                if ($activeInput) {
+                    var $activeRow = $activeInput.closest('tr');
+                    ValidateItem(id, function (isValid) {
+                        if (isValid) {
+                          SetItem(id, $activeRow);
+                        }
+                    });
+
+                }
+                $('.suggestions-container').hide();
+            });
+            $(document).on('click', function (e) {
+                if (!$(e.target).closest('.suggestions-container, .ItemCode').length) {
+                    $('.suggestions-container').hide();
+                }
+            });
+            $(document).on("change",".ItemEan",function(){
+              var row =$(this).closest("tr");
+              var eancode =row.find(".ItemEan").val();
+              SetItem(eancode,row)
+            })
+            // $(document).on("change",".ItemCode",function(){
+            //      var row =$(this).closest("tr");
+            //      var ItemCode =row.find(".ItemCode").val();
+            //     var Id = row.find(".ItemCode").attr("data-id");
+            //     alert(Id)
+            //     if (ItemCode !== "" && ItemCode !== null) {
+            //         ValidateItem(Id, function (isValid) {
+            //             if (isValid) {
+            //                 SetItem(ItemCode.trim(), row)
+            //             }
+            //         });
+            //      }
+            // })
+           function ValidateItem(rowItemId, callback) {
+                var headerItemId = $("#ItemCode").attr("data-id");
+                if (!rowItemId) {
+                    Notify("warning","Row Item not selected", "");
+                    callback(false);
+                    return;
+                }
+                if (!headerItemId) {
+                    Notify("warning","Header Item not selected", "");
+                    callback(false);
+                    return;
+                }
+                $.ajax({
+                    type: "GET",
+                    url: '@Url.Action("ValidateBomItem", "Production")',
+                    data: { HeaderItem: headerItemId, RowItem: rowItemId },
+                    cache: false,
+                    success: function (data) {
+                        if (data.success === true) {
+                            callback(true);
+                        } else {
+                            Notify("error",data.message, "" );
+                            callback(false);
+                        }
+                    },
+                    error: function (xhr) {
+                        Notify("error",xhr.responseText || "Server error", "");
+                        callback(false);
+                    }
+                });
+            }
+
+            function SetItem(id, row) {
+
+                if (id) {
+                    $.ajax({
+                        type: "GET",
+                        url: '@Url.Action("GETACTIVEITEMSBYID", "Inventory")',
+                        data: { id: id },
+                        contentType: "application/json; charset=utf-8",
+                        cache: false,
+                        success: function (data) {
+
+                            if (data.length>0) {
+                                var item = data[0];
+                                if(validateduplicateitem(item.ItemID)){
+                                    LoadUOM(item.ItemID,"",row,"")
+                                    loadWarehouses(item.ItemID, row, "","")
+                                    row.find('.ItemCode').val(item.ItemCode).trigger("change", false);
+                                    row.find('.ItemCode').attr("data-id",item.ItemID);
+                                    row.find('.ItemName').val(item.ItemName);
+                                    row.find('.ItemHSN').val(item.HSNCode);
+                                    row.find('.ItemHSN').attr("data-id",item.HSNID);
+                                    row.find('.ItemUOM').val(item.UomCode);
+                                    row.find('.ItemEan').val(item.EanCode);
+                                    row.find('.AcctCode').val(item.AcctCode);
+                                    row.find('.Price').val(item.Price ||0);
+                                    row.find('.Value').val(item.Value ||0);
+                                    $("#btnAddLine").click();
+                                }
+                            }else{
+                               // Notify('info',"No Item Found.","Try Again..!")
+                            }
+                        },
+                        error: function (xhr) {
+                            Notify('error', 'Error', xhr.responseText || 'Error loading item by ID');
+                        }
+                    });
+                }
+            }
+            function validateduplicateitem(id) {
+                 var index = 1;
+                 var isDuplicate = false;
+                    var mainid = $("#ItemCode").attr('data-id');
+                     if(mainid==""||mainid ==null){
+                         Notify('error', 'Please Select Base Item.', '');
+                         isDuplicate = true;
+                         return false;
+                     }
+                     if(mainid==id){
+                         Notify('error', 'You Can Not Select The Base Item In Line No ' + index, '');
+                         isDuplicate = true;
+                         return false;
+                     }
+                     $('#mainitemtable tbody tr').each(function() {
+                         var row = $(this);
+                         var tablid = row.find(".ItemCode").attr('data-id'); // or .attr('data-id') depending on your HTML
+                         if (id == tablid) {
+                             Notify('error', 'Item Already Selected In Line No ' + index, '');
+                             isDuplicate = true;
+                             return false;
+                         }
+                         index++;
+                     });
+                 return !isDuplicate; // Return true if no duplicate found
+            }
+        }
+       //Find Mode
+       {
+
+            $("#btnFind").click(function(){
+               Findmode()
+            })
+            function Findmode() {
+                $.ajax({
+                    url: '@Url.Action("BOMFINDMODE", "Production")',
+                    method: 'GET',
+                    success: function(response) {
+                        const tableBody = $('#receiptListTable tbody');
+                        if ($.fn.DataTable.isDataTable('#receiptListTable')) {
+                            $('#receiptListTable').DataTable().destroy();
+                        }
+                        tableBody.empty();
+                        var index =1
+                        response.forEach(function(data) {
+                            const row = `
+                                <tr data-docentry='${data.BOMID}'>
+                                    <td class='text-center'>
+                                        <button class="btn btn-sm btn-primary select-findrow" data-docentry="${data.BOMID}">
+                                            <i class="bi bi-check"></i> Select
+                                        </button>
+                                    </td>
+                                    <td>${index}</td>
+                                    <td data-id='${data.ItemID}'>${data.ItemCode}</td>
+                                    <td>${data.ItemName || ''}</td>
+                                </tr>
+                            `;
+                            index++
+                            tableBody.append(row);
+                        });
+
+                        // ✅ Reinitialize DataTable
+                        $('#receiptListTable').DataTable({
+                            dom: '<"top"lf>rt<"bottom"ip>',
+                            pageLength: 10,
+                            lengthMenu: [5, 10, 25, 50, 100],
+                            responsive: true,
+                            columnDefs: [
+                                { orderable: false, targets: [0] }
+                            ]
+
+                        });
+
+                        // ✅ Attach event handler (only once if possible, or inside a separate setup)
+                        $('#receiptListTable').off('click', '.select-findrow').on('click', '.select-findrow', function () {
+                            const docEntry = $(this).data('docentry');
+                            loadReceipt(docEntry);
+                            $('#receiptListModal').modal('hide');
+                        });
+                    },
+                    error: function(xhr, status, error) {
+                        Notify('error', 'Failed to load receipt list', '');
+                    }
+                });
+                function loadReceipt(docEntry) {
+                    // AJAX call to get receipt details
+                    $.ajax({
+                        url: '@Url.Action("GETBOMROW", "Production")',
+                        method: 'GET',
+                        data:{id:docEntry},
+                        success: function(response) {
+                            isEditMode = true;
+                            var item =response.head[0];
+                            // Populate header fields
+                              $('#DocumentEntry').val(item.BOMID);
+                               $("#ItemCode").val(item.ItemCode);
+                               $("#ItemCode").attr("data-id",item.ItemID);
+                               $("#ItemName").val(item.ItemName);
+                            $("#Quantity").val(parseFloat(item.Quantity));
+                            $("#Cost").val(parseFloat(item.Cost));
+                            $("#Value").val(parseFloat(item.Amount));
+                            $("#valuetotal").val(parseFloat(item.Amount));
+                            LoadWhs(item.ItemID, item.WhsID)
+                            LoadUOMS(item.ItemID, item.UomID)
+
+                               $("#WhsCode").val(parseFloat(item.Quantity));
+                            // Populate line items
+                            $('#mainitemtable tbody').empty();
+                            response.row.forEach(function(line, index) {
+                                 const row = `
+                                    <tr data-id='${line.ID}' class="line-item">
+                                        <td>${index+1}</td>
+                                        <td class="text-center">
+                                            <button class="btn btn-sm btn-outline-danger remove-line" data-id='${line.ID}' >
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                        <td>
+                                            <div class="input-group" >
+                                                <input data-id='${line.ItemID}' type="text" class="form-control form-control-sm ItemCode" value='${line.ItemCode}' placeholder="Item Code">
+                                                <button class="btn btn-sm btn-outline-secondary openmodal" type="button" data-bs-toggle="modal" data-bs-target="#itemSearchModal">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                        <td><input  type="text" class="form-control form-control-sm ItemName" value='${line.ItemName}'></td>
+                                        <td><input  type="number" class="form-control form-control-sm text-end Quantity" value='${line.Quantity}' min="0" step="1"></td>
+                                        <td>
+                                            <select  class="form-select form-select-sm ItemUOM" >
+                                                <option value="">Select</option>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="form-select form-select-sm WhsCode">
+                                                <option value="">Select</option>
+                                                <!-- Will be populated dynamically -->
+                                            </select>
+                                        </td>
+                                        <td><input  type="number" class="form-control form-control-sm text-end Price" value='${parseFloat(line.Price).toFixed(2)}' min="0" step="1"></td>
+                                        <td><input  type="number" class="form-control form-control-sm text-end text-white Value" readonly  style="background-color:purple!important; color:white!important" value='${parseFloat(line.Amount).toFixed(2)}' min="0" step="1"></td>
+                                    </tr>
+                                `;
+                                $('#mainitemtable tbody').append(row);
+                                const newRow = $('#mainitemtable tbody tr').last();
+                                LoadUOM(line.ItemID, "F", newRow, line.UomID)
+                                loadWarehouses(line.ItemID, newRow, "F", line.WhsID)
+                                $('#btnDelete').prop('disabled', false)
+                                $('#btnPrint').prop('disabled', false)
+                                $('#btnPark').prop('disabled', true);
+                                calculatetotal();
+                            });
+                        },
+                        error: function(xhr, status, error) {
+                            console.error('Error loading receipt:', error);
+                            Notify('error', 'Failed to load receipt');
+                        }
+                    });
+                }
+            }
+        }
+        //Resume
+       {
+           loadUsers()
+           function loadUsers() {
+               $.ajax({
+                   type: "GET",
+                   url: '@Url.Action("GETUSERS", "Auth")',
+                   contentType: "application/json; charset=utf-8",
+                   cache: true,
+                   success: function (data) {
+                       if(data.length) {
+                           const $select = $('#rUserid');
+                           $select.empty();
+                           $select.append('<option value="">Select User</option>');
+                           data.forEach(user => {
+                               $select.append(`<option value="${user.UserID}">${user.Username}</option>`);
+                           });
+                       }
+                   },
+                   error: function (xhr) {
+                       const errorMessage = xhr.responseJSON?.error || 'Error loading users';
+                       Notify('error', 'Error', errorMessage);
+                   }
+               });
+           }
+           $("#btnResume").click(function(){
+               $("#fdocid").val("")
+               $("#frefno,#rrefno").val("")
+               $('.datepicker').val(new Date().toISOString().split('T')[0]);
+               Resume()
+           })
+           $("#ResumeBtnSearch").click(function(){
+               Resume()
+           })
+           $("#ResumeBtnReset").click(function(){
+               $("#rrefno").val("")
+               $('.datepicker').val(new Date().toISOString().split('T')[0]);
+           })
+           function Resume() {
+               var obj = {
+                   doctype: $("#doctype").val() || '',
+                   refno: $("#rrefno").val() || '',
+                   fromdate: $("#rfromdate").val() || '',
+                   todate: $("#rtodate").val() || '',
+                   Userid: $("#rUserid").val() || '',
+                   docEntry:'',
+               };
+               $.ajax({
+                   url: '@Url.Action("RESUMEPARK", "Inventory")',
+                   method: 'GET',
+                   data: obj,
+                   success: function (response) {
+                       const tableBody = $('#ResumeModaltbl tbody');
+                       if ($.fn.DataTable.isDataTable('#ResumeModaltbl')) {
+                           $('#ResumeModaltbl').DataTable().destroy();
+                       }
+                       var payload = JSON.parse(response[0].Payload);
+                       tableBody.empty();
+                       var index = 1;
+                       response.forEach(function(receipt) {
+                           const row = `
+                               <tr data-docentry='${receipt.DocEntry}'>
+                                   <td>${index}</td>
+                                   <td>
+                                       <button class="btn btn-sm btn-primary select-findrow" data-docentry="${receipt.DocEntry}">
+                                           <i class="bi bi-check"></i> Select
+                                       </button>
+                                   </td>
+                                   <td>${receipt.CreatedDate}</td>
+                                   <td>${receipt.RefNo || ''}</td>
+                                   <td>${receipt.CretedByUName}</td>
+                                   <td hidden class='Payload'>${receipt.Payload}</td>
+                               </tr>
+                           `;
+                           tableBody.append(row);
+                           index++;
+                       });
+
+                       // ✅ Reinitialize DataTable
+                       $('#ResumeModaltbl').DataTable({
+                           dom: '<"top"lf>rt<"bottom"ip>',
+                           pageLength: 10,
+                           lengthMenu: [5, 10, 25, 50, 100],
+                           responsive: true,
+                           columnDefs: [
+                               { orderable: false, targets: [] }
+                           ]
+                       });
+
+                       // ✅ Attach event handler (only once if possible, or inside a separate setup)
+                       $('#ResumeModaltbl').off('click', '.select-findrow').on('click', '.select-findrow', function () {
+                           const docEntry = $(this).data('docentry');
+                           const row = $(this).closest("tr");
+                           var data = row.find(".Payload").text();
+                           loadresume(JSON.parse(data), docEntry);
+                           $('#ResumeModal').modal('hide');
+                       });
+                   },
+                   error: function(xhr, status, error) {
+                       Notify('error', 'Failed to load receipt list', '');
+                   }
+               });
+               function loadresume(response, docEntry) {
+                   isEditMode = true;
+                   var item = response.header;
+                   // Populate header fields
+                   $("#ItemCode").val(item.ItemCode);
+                   $("#ItemCode").attr("data-id", item.ItemID);
+                   $("#ItemName").val(item.ItemName);
+                   $("#Quantity").val(parseFloat(item.Quantity));
+                   LoadWhs(item.ItemID, item.WhsID)
+                   LoadUOMS(item.ItemID, item.UomID)
+                   $("#WhsCode").val(parseFloat(item.Quantity));
+                   // Populate line items
+                   $('#mainitemtable tbody').empty();
+                   response.lines.forEach(function (line, index) {
+                       const row = `
+                         <tr data-id='' class="line-item">
+                             <td>${index + 1}</td>
+                             <td class="text-center">
+                                 <button class="btn btn-sm btn-outline-danger remove-line" data-id='${line.ID}' >
+                                     <i class="bi bi-trash"></i>
+                                 </button>
+                             </td>
+                             <td>
+                                 <div class="input-group" >
+                                     <input data-id='${line.ItemID}' type="text" class="form-control form-control-sm ItemCode" value='${line.ItemCode}' placeholder="Item Code">
+                                     <button class="btn btn-sm btn-outline-secondary openmodal" type="button" data-bs-toggle="modal" data-bs-target="#itemSearchModal">
+                                         <i class="bi bi-search"></i>
+                                     </button>
+                                 </div>
+                             </td>
+                             <td><input  type="text" class="form-control form-control-sm ItemName" value='${line.ItemName}'></td>
+                             <td><input  type="number" class="form-control form-control-sm text-end Quantity" value='${line.Quantity}' min="0" step="1"></td>
+                             <td>
+                                 <select  class="form-select form-select-sm ItemUOM" >
+                                     <option value="">Select</option>
+                                 </select>
+                             </td>
+                             <td>
+                                 <select class="form-select form-select-sm WhsCode">
+                                     <option value="">Select</option>
+                                     <!-- Will be populated dynamically -->
+                                 </select>
+                             </td>
+                             <td><input  type="number" class="form-control form-control-sm text-end Price" value='${parseFloat(line.Price).toFixed(2)}' min="0" step="1"></td>
+                             <td><input  type="number" class="form-control form-control-sm text-end text-white bg-primary Value" readonly value='${parseFloat(line.Amount).toFixed(2)}' min="0" step="1"></td>
+                         </tr>
+                     `;
+                                       $('#mainitemtable tbody').append(row);
+                       const newRow = $('#mainitemtable tbody tr').last();
+                       LoadUOM(line.ItemID, "F", newRow, line.UomID)
+                       loadWarehouses(line.ItemID, newRow, "F", line.WhsID)
+                       newRow.find('.WhsCode').val(line.WhsID);
+                       newRow.find('.ItemUOM').val(line.UomID);
+
+                   });
+                   $('#btnDelete').prop('disabled', true)
+                   $('#btnPrint').prop('disabled', true)
+                   $('#btnPark').prop('disabled', false)
+                   calculatetotal();
+                   $.ajax({
+                       url: '@Url.Action("DELETEPARKDOC", "Inventory")',
+                       method: 'GET',
+                       data: { id: docEntry },
+                       success: function (response) {
+                           Resume()
+                       },
+                       error: function(xhr, status, error) {
+                           Notify('error', 'Failed to load receipt list', '');
+                       }
+                   });
+               }
+           }
+       }
+    });
+
+</script>

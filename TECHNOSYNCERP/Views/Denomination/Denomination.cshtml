@@ -1,0 +1,571 @@
+﻿@{
+    Layout = null;
+    var status1 = "IN"; // default temporary
+}
+@using System.Text.Json
+@using TECHNOSYNCERP.Models
+@using System.Security.Claims
+@inject IAuthService AuthService
+@{
+    var user = Context.User;
+    var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+    var userName = user.Identity?.Name;
+    var role = user.FindFirst(ClaimTypes.Role)?.Value;
+
+    var Mobile = user.FindFirst("Mobile")?.Value;
+    var Email = user.FindFirst("Email")?.Value;
+    var CompName = user.FindFirst("CompName")?.Value;
+    var UpiId = user.FindFirst("UpiId")?.Value;
+
+    // 🔹 Auth data (JSON stored in claim)
+
+
+}
+<style>
+    /* Chrome, Edge, Safari */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    /* Firefox */
+    input[type="number"] {
+        -moz-appearance: textfield;
+    }
+</style>
+
+<head>
+    <title>Denomination</title>
+    <link href="~/css/bootstrap-icons.min.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="container my-4">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow-sm">
+                    <div class="card-header text-dark text-start">
+                        <h3 id="formHeading">Loading...</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Hidden Inputs -->
+                        <input type="hidden" id="checkTypeFlag" value="">
+                        <input type="hidden" id="DenoId" value="0" />
+
+                        <!-- User Info -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="UserName" class="form-label">User Name</label>
+                                <input type="text" id="UserName" class="form-control" value="@User.FindFirstValue(ClaimTypes.Name)" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="UserID" class="form-label">User Code</label>
+                                <input type="text" id="UserID" class="form-control" value="@User.FindFirstValue(ClaimTypes.NameIdentifier)" readonly>
+                            </div>
+                        </div>
+
+                        <!-- Denomination Table -->
+                        <label class="fw-bold mb-2">Denomination</label>
+                        <div class="table-responsive mb-3" style="max-height: 450px; overflow-y: auto;">
+                            <table class="table table-bordered table-striped" id="denominationTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Currency</th>
+                                        <th>Denomination</th>
+                                        <th>Count</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr id="amountTotalRow">
+                                        <td colspan="3" class="fw-bold text-end">Amount Total</td>
+                                        <td id="grandTotal" class="fw-bold">0.00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Branch & Counter -->
+                        <div class="row mb-3">
+                            <div class="col-md-6" hidden>
+                                <label for="BranchId" class="form-label"><b>Branch</b></label>
+                                <select class="form-select" id="BranchId">
+                                </select>
+                            </div>
+                            <div class="col-md-12">
+                                <label for="CounterId" class="form-label"><b>Counter</b></label>
+                                <select class="form-select" id="CounterId">
+                                    <option value="">Select Counter</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Remark -->
+                        <div class="mb-3">
+                            <label for="remarkTextarea" class="form-label" id="remarkLabel"><b>Remark</b></label>
+                            <textarea class="form-control" id="remarkTextarea" rows="3"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="card-footer text-end">
+                        <button class="btn btn-success" id="submitBtn">Submit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="~/js/jquery-3.6.0.min.js"></script>
+    <script src="~/js/bootstrap.min.js"></script>
+    <script src="~/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function () {
+
+            document.addEventListener("keydown", function (e) {
+                if (document.activeElement.type === "number") {
+                    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                        e.preventDefault();
+                    }
+                }
+            });
+    // ============================================
+    // INITIAL LOAD (Order is Important)
+    // ============================================
+            $.when(
+                loadBranches(),
+                loadCounters(),
+                loadDenominations()
+            ).done(function () {
+                loadCheckStatus();
+            });
+
+  function Notify(type, title, message) {
+   
+
+    // Remove any existing notifications
+    $('.custom-notification').remove();
+
+    // Set colors based on type - improved colors
+    var bgColor, icon, textColor, borderColor;
+    switch (type.toLowerCase()) {
+        case 'success':
+            bgColor = '#28a745'; // Solid green
+            textColor = '#ffffff';
+            borderColor = '#1e7e34';
+            icon = '✅';
+            break;
+        case 'error':
+            bgColor = '#dc3545'; // Solid red
+            textColor = '#ffffff';
+            borderColor = '#bd2130';
+            icon = '❌';
+            break;
+        case 'warning':
+            bgColor = '#ffc107'; // Solid yellow
+            textColor = '#000000';
+            borderColor = '#d39e00';
+            icon = '⚠️';
+            break;
+        case 'info':
+        default:
+            bgColor = '#17a2b8'; // Solid teal
+            textColor = '#ffffff';
+            borderColor = '#138496';
+            icon = 'ℹ️';
+            break;
+    }
+
+    // Create notification element with improved styling - at BOTTOM with RIGHT slide
+    var notification = $(`
+        <div class="custom-notification" style="
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: ${bgColor};
+            color: ${textColor};
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.15);
+            z-index: 99999;
+            font-family: Arial, sans-serif;
+            min-width: 320px;
+            max-width: 400px;
+            border: 1px solid ${borderColor};
+            animation: slideInFromRight 0.3s ease-out;
+            pointer-events: none;
+            font-size: 14px;
+        ">
+            <div style="display: flex; align-items: flex-start; gap: 12px;">
+                <span style="font-size: 24px; line-height: 1;">${icon}</span>
+                <div style="flex: 1;">
+                    <strong style="display: block; margin-bottom: 4px; font-size: 16px;">${title}</strong>
+                    <span style="opacity: 0.95;">${message}</span>
+                </div>
+            </div>
+        </div>
+    `);
+
+    // Add animation keyframes if not exists
+    if (!$('#notification-styles').length) {
+        $('head').append(`
+            <style id="notification-styles">
+                @@keyframes slideInFromRight {
+                    from {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                }
+                @@keyframes slideOutToRight {
+                    from {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                    to {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                }
+                .custom-notification {
+                    transition: all 0.3s ease;
+                }
+            </style>
+        `);
+    }
+
+    // Add to body
+    $('body').append(notification);
+
+    // Auto remove after 3 seconds
+    setTimeout(function () {
+        notification.css('animation', 'slideOutToRight 0.3s ease-out');
+        setTimeout(function () {
+            notification.remove();
+        }, 300);
+    }, 3000);
+            }
+
+
+ function loadCheckStatus() {
+    $.ajax({
+        url: '@Url.Action("GetCheckStatus", "Denomination")',
+        type: "GET",
+        success: function (response) {
+            console.log(response)
+            if (!response.success) {
+                Notify('error', 'Error', response.message);
+                return;
+            }
+            const dbStatus = response.checkStatus;
+            const prevBranchId = response.branchId;
+            const prevCounterId = response.counterId;
+
+            if (dbStatus === "O" || dbStatus === null || dbStatus === "") {
+                // Last was OUT → now IN
+                setCheckMode("IN");
+                $("#CounterId").val("");
+            } else {
+                // Last was IN → now OUT
+                setCheckMode("OUT");
+
+                // 🔹 Wait until dropdowns are populated before setting value
+                const setDropdowns = () => {
+                    if ($("#BranchId option").length >= 1 && $("#CounterId option").length > 1) {
+                        $("#BranchId").val(prevBranchId?.toString() || "");
+                        $("#CounterId").val(prevCounterId || "");
+                        $("#BranchId, #CounterId").prop("disabled", true); // disable after setting
+                    } else {
+                        // try again in 50ms
+                        setTimeout(setDropdowns, 50);
+                    }
+                };
+                setDropdowns();
+            }
+        }
+    });
+}
+    function setCheckMode(type) {
+
+        $("#checkTypeFlag").val(type);
+
+        if (type === "IN") {
+            $("#formHeading").text("Check In");
+            $("#remarkLabel").text("Opening Remark");
+            $("#remarkTextarea").attr("placeholder", "Enter Opening Remark");
+            $("#BranchId, #CounterId").prop("disabled", false);
+        } else {
+            $("#formHeading").text("Check Out");
+            $("#remarkLabel").text("Closing Remark");
+            $("#remarkTextarea").attr("placeholder", "Enter Closing Remark");
+            $("#BranchId, #CounterId").prop("disabled", true);
+        }
+
+        $("#remarkTextarea").val("");
+    }
+
+    // ============================================
+    // LOAD BRANCHES
+    // ============================================
+    function loadBranches() {
+        return $.ajax({
+            url: '@Url.Action("GetBranches", "Master")',
+            type: "GET",
+            success: function (data) {
+               
+                const ddl = $("#BranchId");
+                ddl.empty();
+
+                $.each(data, function (i,branch) {
+                    if (branch.IsActive) {
+                        ddl.append(`<option value="${branch.BranchId}">
+                            ${branch.BranchName}
+                        </option>`);
+                    }
+                });
+            }
+        });
+    }
+
+            // ============================================
+            // LOAD COUNTERS
+            // ============================================
+             function loadCounters() {
+                 return $.ajax({
+                     url: '@Url.Action("GetCounters", "Master")',
+                     type: "GET",
+                     success: function (data) {
+
+                         const ddl = $("#CounterId");
+                         ddl.empty().append('<option value="">Select Counter</option>');
+                         $.each(data, function (i, counter) {
+                                 ddl.append(`<option value="${counter.CounterId}">
+                                     ${counter.CounterName} (${counter.BranchName})
+                                 </option>`);
+                         });
+                     }
+                 });
+            }
+
+            $("#BranchId").on("change", function () {
+                let branchId = $(this).val();
+
+                if (!branchId) {
+                    $("#CounterId").empty().append('<option value="">Select Counter</option>');
+                    return;
+                }
+
+                loadCountersByBranch(branchId);
+            });
+
+            function loadCountersByBranch(branchId) {
+                $.ajax({
+                    url: '@Url.Action("GetBranchCounters", "Master")' + "?branchId=" + branchId,
+                    type: "GET",
+                    success: function (data) {
+                      
+                        const ddl = $("#CounterId");
+                        ddl.empty().append('<option value="">Select Counter</option>');
+                        $.each(data, function (i, counter) {
+                                ddl.append(`
+                                    <option value="${counter.CounterId}">
+                                        ${counter.CounterName}
+                                    </option>
+                                `);
+                        });
+                    }
+                });
+            }
+    // ============================================
+    // LOAD DENOMINATIONS
+    // ============================================
+    function loadDenominations() {
+        return $.ajax({
+            url: '@Url.Action("GetDenominations", "Master")',
+            type: "GET",
+            success: function (data) {
+
+                const tbody = $("#denominationTable tbody");
+                const totalRow = $("#amountTotalRow");
+
+                tbody.find("tr").not("#amountTotalRow").remove();
+
+                $.each(data, function (i, item) {
+
+                    const denom = parseFloat(item.Denomination).toFixed(2);
+
+                    const row = `
+                        <tr data-denoid="${item.DenoId}">
+                            <td>${item.Currency}</td>
+                            <td class="deno-value">${denom}</td>
+                            <td>
+                               <input type="number" class="form-control count-input" value="0" min="0" step="1">
+                            </td>
+                            <td class="total-cell">0.00</td>
+                        </tr>`;
+
+                    totalRow.before(row);
+                });
+
+                attachInputListeners();
+                calculateGrandTotal();
+            }
+        });
+    }
+
+    // ============================================
+    // INPUT LISTENER
+    // ============================================
+    function attachInputListeners() {
+        $(".count-input").off("input").on("input", function () {
+            let val = $(this).val();
+
+            // Remove leading zeros except for "0"
+            val = val.replace(/^0+(?=\d)/, '');
+            if (val === "") val = "0"; // default to 0 if empty
+            $(this).val(val);
+            const row = $(this).closest("tr");
+            const amount = parseFloat(row.find(".deno-value").text()) || 0;
+            const count = parseInt($(this).val()) || 0;
+
+            const total = amount * count;
+            row.find(".total-cell").text(total.toFixed(2));
+
+            calculateGrandTotal();
+        });
+    }
+
+    // ============================================
+    // CALCULATE GRAND TOTAL
+    // ============================================
+    function calculateGrandTotal() {
+
+        let grandTotal = 0;
+
+        $(".total-cell").each(function () {
+            grandTotal += parseFloat($(this).text()) || 0;
+        });
+
+        $("#grandTotal").text(grandTotal.toFixed(2));
+    }
+
+    // ============================================
+    // SUBMIT BUTTON
+    // ============================================
+    $("#submitBtn").off("click").on("click", function () {
+
+        const $btn = $(this);
+        $btn.prop("disabled", true);
+
+        const type = $("#checkTypeFlag").val();
+        const branchId = $("#BranchId").val();
+        const branchName = $("#BranchId option:selected").text();
+        const counterId = $("#CounterId").val();
+        const counterName = $("#CounterId option:selected").text().trim();
+        const remark = $("#remarkTextarea").val();
+        const totalAmount = parseFloat($("#grandTotal").text()) || 0;
+
+
+        if (!branchId || !counterId) {
+            Notify('warning', 'Validation Error', 'Please select Branch & Counter');
+            $btn.prop("disabled", false);
+            return;
+        }
+        if (totalAmount <= 0) {
+            Notify('warning', 'Validation Error', 'Please enter denomination amount');
+            $btn.prop("disabled", false);
+            return;
+        }
+        let rows = [];
+
+        $("#denominationTable tbody tr")
+            .not("#amountTotalRow")
+            .each(function () {
+
+                const denoId = $(this).data("denoid");
+                const currency = $(this).find("td:eq(0)").text();
+                const denomination = parseFloat($(this).find(".deno-value").text()) || 0;
+                const count = parseInt($(this).find(".count-input").val()) || 0;
+                const total = parseFloat($(this).find(".total-cell").text()) || 0;
+
+
+                    rows.push({
+                        ID: 0,
+                        DenoId: denoId,
+                        Currency: currency,
+                        Denomination: denomination,
+                        DenoCount: count,
+                        TOTAL: total
+                    });
+
+            });
+
+        const model = {
+            DenoHId: 0,
+            CounterId: parseInt(counterId),
+            CounterName: counterName,
+            BranchId: parseInt(branchId),
+            BranchName: branchName,
+            LoginType: type,
+            OpeningBalance: type === "IN" ? totalAmount : 0,
+            ClosingBalance: type === "OUT" ? totalAmount : 0,
+            TOTALAMT: totalAmount,
+            OpeningRemark: type === "IN" ? remark : "",
+            ClosingRemark: type === "OUT" ? remark : "",
+            Rows: rows
+        };
+
+        $.ajax({
+            url: '@Url.Action("SaveDenomination", "Denomination")',
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(model),
+
+            success: function (response) {
+
+                if (!response.success) {
+                    Notify('error', 'Error', response.message);
+                    $btn.prop("disabled", false);
+                    return;
+                }
+
+                Notify('success', 'Success!', response.message);
+
+                if (response.url) {
+
+                    const baseUrl = window.location.origin;
+                    const fullUrl = baseUrl + response.url;
+
+                    const type = $("#checkTypeFlag").val();
+
+                    // 🔹 If Check OUT → open in new tab
+                    if (type === "OUT") {
+                        window.open(fullUrl, "_blank");   // open new tab
+                        // optional: logout current tab
+                        window.location.href = "/Home/Index";
+                    }
+                    else {
+                        // Check IN → same tab
+                        window.location.href = fullUrl;
+                    }
+
+                } else {
+                    $btn.prop("disabled", false);
+                }
+            },
+            error: function (xhr) {
+                console.log(xhr.responseText);
+                Notify('error', 'Error', 'Error saving data');
+                $btn.prop("disabled", false);
+            }
+        });
+
+    });
+
+});
+    </script>
+</body>
+</html>

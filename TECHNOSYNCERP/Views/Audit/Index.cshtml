@@ -1,0 +1,122 @@
+@{
+    ViewData["Title"] = "Audit Log";
+}
+
+<div class="container-fluid mt-3">
+    <div class="row">
+        <div class="col-12">
+            <div class="card p-3 shadow-sm rounded">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3><b>Audit Log</b></h3>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <label for="fromDate" class="form-label">From Date</label>
+                        <input type="date" id="fromDate" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label for="toDate" class="form-label">To Date</label>
+                        <input type="date" id="toDate" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label for="documentType" class="form-label">Document Type (Optional)</label>
+                        <input type="text" id="documentType" class="form-control" placeholder="e.g. Sales Order" />
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end gap-2">
+                        <button id="btnFilter" class="btn btn-primary w-50">
+                            <i class="bi bi-search"></i> Filter
+                        </button>
+                        <button id="btnClear" class="btn btn-secondary w-50">
+                            <i class="bi bi-x-circle"></i> Clear
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped table-hover w-100" id="auditLogTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Log ID</th>
+                                <th>Date & Time</th>
+                                <th>Document Type</th>
+                                <th>Doc Entry / ID</th>
+                                <th>Action</th>
+                                <th>User</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data populated by DataTables -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Set default dates to today
+            const today = new Date().toISOString().split('T')[0];
+            $('#fromDate').val(today);
+            $('#toDate').val(today);
+
+            // Initialize DataTable
+            const table = $('#auditLogTable').DataTable({
+                processing: true,
+                serverSide: false, // Client-side filtering/pagination on the result set
+                ajax: {
+                    url: '@Url.Action("GetAuditLogs", "Audit")',
+                    type: 'GET',
+                    data: function (d) {
+                        d.fromDate = $('#fromDate').val();
+                        d.toDate = $('#toDate').val();
+                        d.documentType = $('#documentType').val();
+                    }
+                },
+                columns: [
+                    { data: 'LogID' },
+                    { data: 'ActionDate' },
+                    { data: 'DocumentType' },
+                    { data: 'DocEntry' },
+                    { 
+                        data: 'Action',
+                        render: function (data) {
+                            let badgeClass = 'bg-secondary';
+                            if (data === 'Created') badgeClass = 'bg-success';
+                            if (data === 'Updated') badgeClass = 'bg-warning text-dark';
+                            if (data === 'Deleted') badgeClass = 'bg-danger';
+                            return `<span class="badge ${badgeClass}">${data}</span>`;
+                        }
+                    },
+                    { 
+                        data: null,
+                        render: function (data, type, row) {
+                            return `${row.UserName} (${row.UserID})`;
+                        }
+                    },
+                    { data: 'Details' }
+                ],
+                order: [[1, 'desc']], // Order by date descending by default
+                pageLength: 25,
+                responsive: true
+            });
+
+            // Reload table on filter
+            $('#btnFilter').click(function () {
+                table.ajax.reload();
+            });
+
+            // Clear filter and reload
+            $('#btnClear').click(function () {
+                $('#fromDate').val('');
+                $('#toDate').val('');
+                $('#documentType').val('');
+                table.ajax.reload();
+            });
+        });
+    </script>
+}

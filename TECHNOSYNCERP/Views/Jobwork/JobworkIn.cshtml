@@ -1,0 +1,2628 @@
+﻿<style>
+</style>
+<div class="container-fluid">
+    <div class="row mt-2">
+        <div class="col-12">
+            <div class="card p-2 rounded shadow-sm">
+                <div class="row">
+                    <div class="col-md-6 d-flex align-items-center">
+                        <h3 id="doctitle"><b>Jobwork In</b></h3>
+                    </div>
+                    <div class="col-md-6 d-flex justify-content-end align-items-center flex-wrap">
+                        @if (ViewBag.BtnAuth != null)
+                        {
+
+                            <!-- Button Rendering Logic -->
+                            @foreach (var item in (List<Dictionary<string, object>>)ViewBag.BtnAuth)
+                            {
+                                var btnName = item["BtnName"]?.ToString().Trim();
+                                var btnauth = item["Auth"]?.ToString();
+                                var icon = item["Icon"]?.ToString();
+                                var ColorClass = item["ColorClass"]?.ToString();
+                                if (btnauth == "Y" && !string.IsNullOrEmpty(btnName))
+                                {
+                                    switch (btnName)
+                                    {
+                                        @*   case "Bulk Upload":
+                                            <button id="btnBulkUpload" data-bs-toggle="modal" data-bs-target="#bulkUploadModal" class="btn @ColorClass mb-1  me-2 mb-1">
+                                                <i class="@icon"></i> @btnName
+                                            </button>
+                                            break; *@
+                                        case "Find":
+                                            <button id="btnFind" data-bs-toggle="modal" data-bs-target="#receiptListModal" class="btn @ColorClass mb-1  me-2 mb-1">
+                                                <i class="@icon"></i> @btnName
+                                            </button>
+                                            break;
+                                        case "Attachments":
+                                            <button id="Attachments" data-bs-toggle="modal" data-bs-target="#Attachment" class="btn @ColorClass mb-1   me-2 mb-1">
+                                                <i class="@icon"></i> @btnName
+                                            </button>
+                                            break;
+                                        case "Export":
+                                            <button id="btnPdf" class="btn btn-outline-danger me-2 mb-1">
+                                                <i class="bi bi-file-pdf me-1"></i> PDF
+                                            </button>
+                                            <button id="btnExcel" class="btn btn-outline-success me-2 mb-1">
+                                                <i class="bi bi-file-earmark-excel me-1"></i> EXCEL
+                                            </button>
+                                            <button id="btnCSV" class="btn btn-outline-success me-2 mb-1">
+                                                <i class="bi bi-file-earmark-excel me-1"></i> CSV
+                                            </button>
+                                            break;
+                                        @*case "Copy To":
+                                            <div class="dropdown">
+                                                <button id="btnCopyTo" class="btn @ColorClass mb-1  dropdown-toggle me-2 mb-1" type="button" disabled data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="@icon"></i> @btnName
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li class='copytobtn' data-flag="JOBI" data-bs-toggle="modal"><a class="dropdown-item" href="#">Jobwork Out</a></li>
+                                                </ul>
+                                            </div>
+                                            break;*@
+                                        default:
+
+                                            break;
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            <div class="alert alert-primary" role="alert">
+
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 mt-3">
+            <div class="card p-3 rounded shadow-sm">
+                <!-- Action Buttons -->
+                <div class="row mb-3">
+                    <div class="col-12 d-flex justify-content-end flex-wrap">
+                        @if (ViewBag.BtnAuth != null)
+                        {
+                            <!-- Button Rendering Logic -->
+                            @foreach (var item in (List<Dictionary<string, object>>)ViewBag.BtnAuth)
+                            {
+                                var btnName = item["BtnName"]?.ToString().Trim();
+                                var btnauth = item["Auth"]?.ToString();
+                                var icon = item["Icon"]?.ToString();
+                                var ColorClass = item["ColorClass"]?.ToString();
+
+                                if (btnauth == "Y" && !string.IsNullOrEmpty(btnName))
+                                {
+                                    switch (btnName)
+                                    {
+                                        case "Save":
+                                            <button id="btnSave" data-action="create" data-item-id="" class="btn @ColorClass mb-1  me-2">
+                                                <i class="@icon"></i>@btnName
+                                            </button>
+                                            break;
+                                        @*    case "Update":
+                                            <button id="btnUpdate" data-action="update" class="btn @ColorClass mb-1  me-2" disabled>
+                                                <i class="@icon"></i> @btnName
+                                            </button>
+                                            break; *@
+                                        case "Park":
+                                            <button id="btnPark" class="btn @ColorClass mb-1  me-2">
+                                                <i class="@icon"></i> @btnName
+                                            </button>
+                                            break;
+                                        case "Resume":
+                                            <button id="btnResume" data-bs-toggle="modal" data-bs-target="#ResumeModal" class="btn @ColorClass mb-1  me-2">
+                                                <i class="@icon"></i> @btnName
+                                            </button>
+                                            break;
+                                        case "Print":
+                                            <button id="btnPrint" data-bs-toggle="modal" data-bs-target="#PrintModal" class="btn @ColorClass mb-1   me-2" disabled>
+                                                <i class="@icon"></i>@btnName
+                                            </button>
+                                            break;
+                                        case "Delete":
+                                            <button id="btnDelete" data-action="create" data-item-id="" class="btn @ColorClass mb-1  me-2" disabled>
+                                                <i class="@icon"></i>@btnName
+                                            </button>
+                                            break;
+                                        case "Reset":
+                                            <button id="btnReset" class="btn @ColorClass mb-1   me-2">
+                                                <i class="@icon"></i> Reset
+                                            </button>
+                                            break;
+                                        default:
+                                            break;
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            <div class="alert alert-primary" role="alert">
+
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Header Information -->
+                <div class="row">
+                    <div class="col-md-2 col-6 mb-2" hidden>
+                        <input id="DocumentEntry" hidden class="form-control" type="text" readonly />
+                        <input id="doctype" type="text" hidden value="JOBI" class="form-control" />
+                    </div>
+                    <div class="col-md-2 col-6 mb-2">
+                        <label for="Docnum" class="form-label">Document Number</label>
+                        <input id="Docnum" class="form-control" type="text" readonly />
+                    </div>
+
+                    <div class="col-md-2 col-6 mb-2">
+                        <label for="DocStatus" class="form-label">Status</label>
+                        <select id="DocStatus" class="form-select" disabled>
+                            <option value="O">Open</option>
+                            <option value="C">Close</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 col-6 mb-2">
+                        <label for="PostingDate" class="form-label">Posting Date</label>
+                        <input id="PostingDate" class="form-control datepicker" type="date" />
+                    </div>
+
+                    <div class="col-md-2 col-6 mb-2">
+                        <label for="DocumentDate" class="form-label">Document Date</label>
+                        <input id="DocumentDate" class="form-control datepicker" type="date" />
+                    </div>
+                    <div class="col-md-2 col-6 mb-2">
+                        <label for="DeliveryDate" class="form-label">Delivery Date</label>
+                        <input id="DeliveryDate" class="form-control datepicker" type="date" />
+                    </div>
+                    <div class="col-md-2 col-6 mb-2">
+                        <label for="FYearId" class="form-label">Fiscal Year</label>
+                        <select id="FYearId" class="form-select">
+                            <option value="">Select Fiscal Year</option>
+                            <!-- Will be populated dynamically -->
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-6 mb-2">
+                        <label for="LedgerCode" class="form-label">Customer</label>
+                        <div class="input-group">
+                            <input id="LedgerCode" autocomplete="off" spellcheck="false" class="form-control" type="text" data-id="" data-code="" />
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ledgerListModal">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6 mb-2">
+                        <label for="AddID" class="form-label">Ship From Address</label>
+                        <select id="AddID" class="form-select">
+                            <option value="">Select</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-6 mb-2">
+                        <label for="RefNo" class="form-label">Reference No</label>
+                        <input id="RefNo" class="form-control" type="text" />
+                    </div>
+
+                    <div class="col-md-2 col-6 mb-2">
+                        <label for="Remarks" class="form-label">Remarks</label>
+                        <textarea id="Remarks" class="form-control" rows="1"></textarea>
+                    </div>
+                    <div class="col-md-2 col-6 mb-2" hidden>
+                        <label for="PONo" class="form-label">PO Number</label>
+                        <input id="PONo" class="form-control" type="text" />
+                    </div>
+
+                    <div class="col-md-2 col-6 mb-2">
+                        <label for="VehicleNo" class="form-label">Vehicle Number</label>
+                        <input id="VehicleNo" class="form-control" type="text" />
+                    </div>
+                    <div class="col-md-2 col-6 mb-2" hidden>
+                        <label for="VendorCode" class="form-label">Vendor Code</label>
+                        <input id="VendorCode" class="form-control" type="text" />
+                    </div>
+
+                    <div class="col-md-2 col-6 mb-2">
+                        <label for="TransMode" class="form-label">Transport Mode</label>
+                        <select id="TransMode" class="form-select">
+                            <option value="R">Road</option>
+                            <option value="A">Air</option>
+                            <option value="S">Sea</option>
+                            <option value="T">Train</option>
+                        </select>
+                    </div>
+
+                    <!-- Second Row -->
+                    <div class="col-md-2 col-6 mb-2">
+                        <label for="Process" class="form-label">Process</label>
+                        <div class="input-group">
+                            <select id="ProcessID" class="form-select">
+                                <option value="0">Select</option>
+                            </select>
+                            <button id="btnAddProcess" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#ProcessIDMasterModal">
+                                <b><i class="bi bi-plus"></i></b>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2 col-6 mb-2">
+                        <label for="TotalWeight" class="form-label">Total Weight (kg)</label>
+                        <input id="TotalWeight" class="form-control" type="number" step="1" readonly />
+                    </div>
+                </div>
+                <!-- Line Items -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="table-responsive">
+                            <table class="table  table-hover" id="mainitemtable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th nowrap>Sr No</th>
+                                        <th nowrap>Delete</th>
+                                        <th nowrap>Remark</th>
+                                        <th hidden nowrap>EAN Code</th>
+                                        <th nowrap>Item Code</th>
+                                        <th nowrap>Item Name</th>
+                                        <th nowrap>Quantity</th>
+                                        <th nowrap>Open Quantity</th>
+                                        <th nowrap>UOM</th>
+                                        <th  nowrap>Warehouse</th>
+                                        <th nowrap>In Stock</th>
+                                        <th nowrap>Price</th>
+                                        <th nowrap>Dis%</th>
+                                        <th nowrap>Dis Amt</th>
+                                        <th nowrap>Taxeble Amt</th>
+                                        <th hidden nowrap>After Bill Disc</th>
+                                        <th nowrap>GST%</th>
+                                        <th nowrap>GST Amt</th>
+
+                                        <th hidden nowrap>CGST%</th>
+                                        <th hidden nowrap>CGST Amt</th>
+                                        <th hidden nowrap>SGST%</th>
+                                        <th hidden nowrap>SGST Amt</th>
+                                        <th hidden nowrap>IGST%</th>
+                                        <th hidden nowrap>IGST Amt</th>
+                                        <th hidden nowrap>UTGST%</th>
+                                        <th hidden nowrap>UTGST Amt</th>
+
+                                        <th nowrap>Total Amt</th>
+                                        <th nowrap>Weight</th>
+                                        <th nowrap>HSN</th>
+                                        <th nowrap>ItemCost</th>
+                                        <th nowrap hidden>Account</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr data-id='' class="line-item">
+                                        <td>1</td>
+                                        <td class="text-center">
+                                            <button class="btn btn-sm btn-outline-danger remove-line" disabled>
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                        <td><textarea style='width:150px!important; height:9px;' type="text" class="form-control form-control-sm text-end Remarks" value=""></textarea></td>
+                                        <td hidden><input style='width:100px!important;' type="text" class="form-control form-control-sm ItemEan"></td>
+                                        <td>
+                                            <div class="input-group" style='width:200px!important;'>
+                                                <input data-id='' type="text" class="form-control form-control-sm ItemCode" placeholder="Item Code">
+                                                <button class="btn btn-sm btn-outline-secondary openmodal" type="button" data-bs-toggle="modal" data-bs-target="#itemSearchModal">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                        <td><input style='width:250px!important;' type="text" class="form-control form-control-sm ItemName"></td>
+                                        <td><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end Quantity" min="0" value="" step="1"></td>
+                                        <td><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end OpenQuantity" readonly min="0" value="" step="1"></td>
+                                        <td>
+                                            <select style='width:100px!important;' class="form-select form-select-sm ItemUOM">
+                                                <option value="">Select</option>
+                                            </select>
+                                        </td>
+                                        <td >
+                                            <select style='width:100px!important;' class="form-select form-select-sm WhsCode">
+                                                <option value="">Select</option>
+                                            </select>
+                                        </td>
+                                        <td><input type="number" style='width:100px!important;' class="text-info form-control form-control-sm text-end StockInWhs" readonly value=""></td>
+                                        <td><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end Price" min="0" step="1"></td>
+                                        <td><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end DisPer" min="0" max="100" step="1" value=""></td>
+                                        <td><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end DisAmount" readonly></td>
+                                        <td> <input style='width:100px!important;' type="number" class="form-control form-control-sm text-end TaxableAmt" readonly></td>
+                                        <td hidden><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end AftBillDisc" readonly></td>
+                                        <td>
+                                            <select style='width:100px!important;' class="form-select form-select-sm TaxCode">
+                                                <option value="">Select</option>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <div class="input-group" style='width:200px!important;'>
+                                                <input type="number" class="form-control form-control-sm text-end TaxAmount" readonly>
+                                                <button class="btn btn-sm btn-primary opentaxeblemodal"><i class="bi bi-eye"></i></button>
+                                            </div>
+                                        </td>
+
+                                        <td hidden><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end CGSTRate" readonly></td>
+                                        <td hidden><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end CGSTAmt" readonly></td>
+                                        <td hidden><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end SGSTRate" readonly></td>
+                                        <td hidden><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end SGSTAmt" readonly></td>
+                                        <td hidden><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end IGSTRate" readonly></td>
+                                        <td hidden><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end IGSTAmt" readonly></td>
+                                        <td hidden><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end UTGSTRate" readonly></td>
+                                        <td hidden><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end UTGSTAmt" readonly></td>
+
+                                        <td><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end TotalAmount" readonly></td>
+                                        <td><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end Weight1" min="0" step="1"></td>
+                                        <td><input style='width:100px!important;' data-id='' type="text" class="form-control form-control-sm ItemHSN" readonly></td>
+                                        <td><input style='width:100px!important;' data-id='' type="text" class="form-control form-control-sm ItemCost" readonly></td>
+                                        <td hidden>
+                                            <input type="text" style='width:80px!important;' class="form-control form-control-sm AcctCode">
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-12 text-end mt-3">
+                        @if (ViewBag.BtnAuth != null)
+                        {
+                            <!-- Button Rendering Logic -->
+                            @foreach (var item in (List<Dictionary<string, object>>)ViewBag.BtnAuth)
+                            {
+                                var btnName = item["BtnName"]?.ToString().Trim();
+                                var btnauth = item["Auth"]?.ToString();
+                                var icon = item["Icon"]?.ToString();
+                                var ColorClass = item["ColorClass"]?.ToString();
+
+                                if (btnauth == "Y" && !string.IsNullOrEmpty(btnName))
+                                {
+                                    switch (btnName)
+                                    {
+                                        case "Add New Line":
+                                            <button class="btn @ColorClass mb-1 " id="btnAddLine"><i class="@icon"></i> @btnName</button>
+                                            break;
+                                        default:
+                                            break;
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            <div class="alert alert-primary" role="alert">
+
+                            </div>
+                        }
+                    </div>
+                </div>
+                <!-- ERP-Style Footer Summary - Optimized -->
+                <div class="container-fluid mt-4 border-top pt-3 small">
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                        </div>
+                        <!-- Tax Summary with Modal Trigger -->
+                        <div class="col-md-6">
+                            <div class="row g-2 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-dark small">
+                                        <i class="bi bi-calculator text-primary"></i> Gross
+                                    </label>
+                                    <input id="GrossTotal" class="form-control form-control-sm text-end  bg-info text-white" type="text" readonly value="0.00">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-dark small">
+                                        <i class="bi bi-percent text-warning"></i> <i class="bi bi-rup text-warning"></i> Discount
+                                    </label>
+                                    <style>
+                                        /* Change placeholder color for all inputs */
+                                        ::placeholder { /* Standard syntax */
+                                            color: white !important; /* Light gray color */
+                                            opacity: 1; /* Firefox reduces opacity by default */
+                                        }
+                                    </style>
+                                    <div class="input-group input-group-sm">
+                                        <input id="TotalDiscount" class="form-control form-control-sm text-end bg-success  text-white" placeholder="(%)" type="text" value="">
+                                        <input id="TotalDiscountAmt" class="form-control form-control-sm text-end bg-danger text-white" placeholder="(₹)" type="text" readonly value="">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-md-3">
+                                    <label class="form-label fw-bold text-dark small">
+                                        <i class="bi bi-cash text-info"></i> After Bill Discount Amt
+                                    </label>
+                                    <input id="aftBillDisc" class="form-control form-control-sm text-end bg-warning" type="text" readonly value="0.00">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-bold text-dark small">
+                                        <i class="bi bi-receipt text-danger"></i> GST
+                                    </label>
+                                    <div class="input-group input-group-sm">
+                                        <input id="GSTTotal" class="form-control form-control-sm text-end bg-secondary text-white" type="text" readonly value="0.00">
+                                        <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#taxDetailsModal">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-bold text-dark small">
+                                        <i class="bi bi-arrow-repeat text-secondary"></i> Rounding
+                                    </label>
+                                    <input id="Rounding" class="form-control form-control-sm text-end bg-primary text-white" type="number" step="1" value="0.00">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-bold text-dark small">
+                                        <i class="bi bi-currency-rupee text-success"></i> Net Total
+                                    </label>
+                                    <input id="NETTotal" class="form-control form-control-sm fw-bold text-end bg-success bg-opacity-0 text-white" type="text" readonly value="0.00">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+<!-- Tax Details Modal -->
+<div class="modal fade" id="taxDetailsModal" tabindex="-1" aria-labelledby="taxDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-light py-3">
+                <h6 class="modal-title" id="taxDetailsModalLabel">
+                    <i class="bi bi-receipt text-danger"></i> Tax Breakdown
+                </h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body small">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">CGST</label>
+                        <input id="CGSTTotal" class="form-control form-control-sm text-end bg-light" type="text" readonly value="0.00">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">SGST</label>
+                        <input id="SGSTTotal" class="form-control form-control-sm text-end bg-light" type="text" readonly value="0.00">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">IGST</label>
+                        <input id="IGSTTotal" class="form-control form-control-sm text-end bg-light" type="text" readonly value="0.00">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">UTGST</label>
+                        <input id="UTGSTTotal" class="form-control form-control-sm text-end bg-light" type="text" readonly value="0.00">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Tax Details Row -->
+<div class="modal fade" id="taxDetailsModalRow" tabindex="-1" aria-labelledby="taxDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-light py-3">
+                <h6 class="modal-title" id="taxDetailsModalLabel">
+                    <i class="bi bi-receipt text-danger"></i> Tax Breakdown
+                </h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body small">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Taxable Amount</label>
+                        <input id="rowtaxeble" class="form-control form-control-sm text-end bg-light" type="text" readonly value="0.00">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">Tax Amount</label>
+                        <input id="rowtaxamount" class="form-control form-control-sm text-end bg-light" type="text" readonly value="0.00">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">CGST</label>
+                        <input id="rowCGSTTotal" class="form-control form-control-sm text-end bg-light" type="text" readonly value="0.00">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">SGST</label>
+                        <input id="rowSGSTTotal" class="form-control form-control-sm text-end bg-light" type="text" readonly value="0.00">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">IGST</label>
+                        <input id="rowIGSTTotal" class="form-control form-control-sm text-end bg-light" type="text" readonly value="0.00">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted">UTGST</label>
+                        <input id="rowUTGSTTotal" class="form-control form-control-sm text-end bg-light" type="text" readonly value="0.00">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Ledger Search Modal -->
+<div class="modal fade" id="ledgerListModal" tabindex="-1" aria-labelledby="ledgerListLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ledgerListModalLabel">Customer Search</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive ">
+                    <table class="table table-bordered table-striped table-hover w-100" id="ledegerSearchTable">
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Find Mode Modal -->
+<div class="modal fade" id="receiptListModal" tabindex="-1" aria-labelledby="receiptListModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="receiptListModalLabel">Find </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-2">
+                    <div class="col-md-3  mb-2">
+                        <label for="fdocid" class="form-label">Document Number</label>
+                        <input id="fdocid" class="form-control" type="text" />
+                    </div>
+                    <div class="col-md-3  mb-2">
+                        <label for="frefno" class="form-label">Ref Number</label>
+                        <input id="frefno" class="form-control" type="text" />
+                    </div>
+                    <div class="col-md-3  mb-2">
+                        <label for="ffromdate" class="form-label ">From Date</label>
+                        <input id="ffromdate" class="form-control datepicker" type="date" />
+                    </div>
+                    <div class="col-md-3  mb-2">
+                        <label for="ftodate" class="form-label">To Date</label>
+                        <input id="ftodate" class="form-control datepicker" type="date" />
+                    </div>
+                    <div class="col-md-12  mb-2 text-end   mt-3 ">
+                        <button class="btn btn-outline-primary me-2" id="FindBtnSearch"><i class="bi bi-search me-2"></i>Find</button>
+                        <button class="btn btn-outline-secondary me-2" id="FindBtnReset"><i class="bi bi-arrow-counterclockwise me-2"></i>Reset</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped w-100 display nowrap" id="receiptListTable">
+                        <thead>
+                            <tr>
+                                <th>Doc Num</th>
+                                <th>Action</th>
+                                <th>Posting Date</th>
+                                <th>Ref No</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                                <th>Created By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Will be populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Item Search Modal -->
+<div class="modal fade" id="itemSearchModal" tabindex="-1" aria-labelledby="itemSearchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="itemSearchModalLabel">Item Search</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="col-md-12 text-end mb-3">
+                    <button class="btn btn-primary refreshitems">Refresh Items</button>
+                </div>
+                <div class="table-responsive ">
+                    <table class="table table-bordered table-striped table-hover w-100" id="itemSearchTable">
+                        <thead>
+                            <tr>
+                                <th width="5%">Select</th>
+                                <th width="15%">Item Code</th>
+                                <th width="15%">EAN Code</th>
+                                <th width="30%">Item Name</th>
+                                <th width="15%">UOM</th>
+                                <th width="15%">HSN</th>
+                                <th width="20%">Group</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Will be populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Process Master Modal -->
+<div class="modal fade" id="ProcessIDMasterModal" tabindex="-1" aria-labelledby="ProcessIDMasterModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ProcessIDMasterModalLabel">Process Master</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs" id="uomMasterTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="create-uom-tab" data-bs-toggle="tab" data-bs-target="#create-uom" type="button" role="tab">Create Process</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="view-uom-tab" data-bs-toggle="tab" data-bs-target="#view-uom" type="button" role="tab">View Process</button>
+                    </li>
+                </ul>
+                <div class="tab-content p-3 border border-top-0" id="uomMasterTabsContent">
+                    <div class="tab-pane fade show active" id="create-uom" role="tabpanel">
+                        <div class="row">
+                            <input type="hidden" id="Process_ID">
+                            <div class="col-md-6 mb-3">
+                                <label for="txtProcessName" class="form-label">Name</label>
+                                <input type="text" class="form-control" id="txtProcessName">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="ddlProcessStatus" class="form-label">Status</label>
+                                <select class="form-select" id="ddlProcessStatus">
+                                    <option value="A">Active</option>
+                                    <option value="I">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="view-uom" role="tabpanel">
+                        <div class="table-responsive" style="height:550px;">
+                            <table class="table table-bordered table-striped table-hover" id="ProMaster">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Process Name</th>
+                                        <th hidden>ID</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btnProcessReset" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="btnProcessSave">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function() {
+        // Initialize variables
+        let selectedRowIndex = null;
+        $('.datepicker').val(new Date().toISOString().split('T')[0]);
+        loadFiscalYears();
+        // Add new line item
+        $('#btnAddLine').click(function() {
+            addNewLineItem();
+        });
+        // Save document
+        $('#btnSave').click(function () {
+            savedocument("S");
+        });
+        // Save document
+        $('#btnPark').click(function () {
+            savedocument("P");
+        });
+        // Update document
+        $('#btnUpdate').click(function() {
+            savedocument();
+        });
+        // Reset form
+        $('#btnReset').click(function() {
+            resetForm();
+        });
+        $('#btnDelete').click(function() {
+            deleteDoc();
+        });
+        function deleteDoc(){
+          var id = $('#DocumentEntry').val();
+            if(!id){
+                Notify('error', 'Document Entry is required for deletion','');
+                return;
+            }
+             Swal.fire({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("DELETEJOBWORKIN", "Jobwork")',
+                        type: 'POST',
+                        data: { id: $("#DocumentEntry").val() },
+                        beforeSend: function() {
+                            $('#btnDelete').prop('disabled', true).html('<i class="bi bi-hourglass"></i> Deleting...');
+                        },
+                        success: function(response) {
+                            if (response && response.success) {
+                                Notify('success', 'Success', response.message || 'Document deleted successfully!');
+                                 resetForm();
+                            } else {
+                                Notify('warning', 'Warning', response.message || 'Document deleted successfully!');
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            const errorMessage = xhr.responseJSON?.message || xhr.responseText || 'Error deleting Document';
+                            Notify('error', 'Error', errorMessage);
+                        },
+                        complete: function() {
+                            $('#btnDelete').prop('disabled', false).html('<i class="bi bi-trash"></i> Delete');
+                        }
+                    });
+                }
+            });
+        }
+        // Function to add new line item
+        function addNewLineItem() {
+        const table = $('#mainitemtable tbody');
+        const lastRow = table.find('tr').last();
+
+        // Check if there is at least one row and its ItemCode is empty
+        if (lastRow.length && !lastRow.find('.ItemCode').val().trim()) {
+            lastRow.find('.ItemCode').focus();
+            return; // Stop execution if the previous row's ItemCode is empty
+        }
+
+        const rowCount = table.find('tr').length;
+        const newRow = `
+         <tr data-id='' class="line-item">
+                                        <td>${rowCount + 1}</td>
+                                        <td class="text-center">
+                                            <button class="btn btn-sm btn-outline-danger remove-line" disabled>
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                        <td><textarea style='width:150px!important; height:9px;' type="text" class="form-control form-control-sm text-end Remarks" value=""></textarea></td>
+                                        <td hidden><input style='width:100px!important;' type="text" class="form-control form-control-sm ItemEan"></td>
+                                        <td>
+                                            <div class="input-group" style='width:200px!important;'>
+                                                <input data-id='' type="text" class="form-control form-control-sm ItemCode" placeholder="Item Code">
+                                                <button class="btn btn-sm btn-outline-secondary openmodal" type="button" data-bs-toggle="modal" data-bs-target="#itemSearchModal">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                        <td><input style='width:250px!important;' type="text" class="form-control form-control-sm ItemName"></td>
+                                        <td><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end Quantity" min="0" value="" step="1"></td>
+                                        <td><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end OpenQuantity" readonly min="0" value="" step="1"></td>
+                                        <td>
+                                            <select style='width:100px!important;' class="form-select form-select-sm ItemUOM">
+                                                <option value="">Select</option>
+                                            </select>
+                                        </td>
+                                        <td >
+                                            <select style='width:100px!important;' class="form-select form-select-sm WhsCode">
+                                                <option value="">Select</option>
+                                            </select>
+                                        </td>
+                                        <td><input type="number" style='width:100px!important;' class="text-info form-control form-control-sm text-end StockInWhs" readonly value=""></td>
+                                        <td><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end Price" min="0" step="1"></td>
+                                        <td><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end DisPer" min="0" max="100" step="1" value=""></td>
+                                        <td><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end DisAmount" readonly></td>
+                                        <td > <input style='width:100px!important;' type="number" class="form-control form-control-sm text-end TaxableAmt" readonly></td>
+                                        <td hidden><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end AftBillDisc" readonly></td>
+                                        <td>
+                                            <select style='width:100px!important;' class="form-select form-select-sm TaxCode">
+                                                <option value="">Select</option>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <div class="input-group" style='width:200px!important;'>
+                                                <input  type="number" class="form-control form-control-sm text-end TaxAmount" readonly>
+                                                <button class="btn btn-sm btn-primary opentaxeblemodal"><i class="bi bi-eye"></i></button>
+                                            </div>
+                                        </td>
+
+                                        <td hidden><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end CGSTRate" readonly></td>
+                                        <td hidden ><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end CGSTAmt" readonly></td>
+                                        <td hidden ><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end SGSTRate" readonly></td>
+                                        <td hidden ><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end SGSTAmt" readonly></td>
+                                        <td hidden ><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end IGSTRate" readonly></td>
+                                        <td hidden ><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end IGSTAmt" readonly></td>
+                                        <td hidden ><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end UTGSTRate" readonly></td>
+                                        <td hidden ><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end UTGSTAmt" readonly></td>
+
+                                        <td ><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end TotalAmount" readonly></td>
+                                        <td><input style='width:100px!important;' type="number" class="form-control form-control-sm text-end Weight1" min="0" step="1"></td>
+                                        <td><input style='width:100px!important;' data-id='' type="text" class="form-control form-control-sm ItemHSN" readonly></td>
+                                        <td><input style='width:100px!important;' data-id='' type="text" class="form-control form-control-sm ItemCost" readonly></td>
+                                        <td hidden>
+                                            <input type="text" style='width:80px!important;' class="form-control form-control-sm AcctCode">
+                                        </td>
+                                    </tr>
+
+        `;
+        table.append(newRow);
+        const newRowElement = table.find('tr').last();
+        newRowElement.find('.ItemCode').focus();
+
+        if (rowCount > 0) {
+            table.find('tr').each(function() {
+                $(this).find('.remove-line').prop('disabled', false);
+            });
+        }
+
+        // Load tax codes for the new row
+        loadTaxCodes("",newRowElement,newRowElement.find('.TaxCode'));
+    }
+        // Function to load tax codes
+        function loadTaxCodes(id,row, dropdown) {
+            $.ajax({
+                url: '@Url.Action("GETTAXCODE", "Master")',
+                method: 'GET',
+                success: function(response) {
+                    dropdown.empty();
+                    response.forEach(function(tax) {
+                        dropdown.append(`<option value="${tax.TaxCodeId}"
+                            data-rate="${tax.TaxCalRate}"
+                            data-cgst="${tax.CGST}"
+                            data-sgst="${tax.SGST}"
+                            data-igst="${tax.IGST}"
+                            data-utgst="${tax.UTGST}">
+                            ${tax.TaxCode}
+                        </option>`);
+                    });
+                    if(id!==""){
+                      row.find('.TaxCode').val(id).trigger('change');
+                    }
+                },
+                error: function(xhr) {
+                    Notify('error', 'Error', xhr.responseText);
+                }
+            });
+        }
+        // Calculate row amounts when values change
+        $(document).on('input', '.Quantity, .Price, .DisPer', function() {
+            calculateRowAmounts($(this).closest('tr'));
+        });
+
+        $(document).on('change', '.TaxCode', function() {
+            calculateRowAmounts($(this).closest('tr'));
+        });
+
+    // Function to calculate row amounts
+      function calculateRowAmounts(row) {
+        const quantity = parseFloat(row.find('.Quantity').val()) || 0;
+        const price = parseFloat(row.find('.Price').val()) || 0;
+        let disPerInput = row.find('.DisPer'); // store jQuery object
+        let disPer = parseFloat(disPerInput.val()) || 0;
+        if (disPer > 100) {
+            disPer = 100;
+            disPerInput.val(disPer); // reset immediately
+        }
+        else if (disPer < 0) {
+            disPer = 0;
+            disPerInput.val(disPer); // reset immediately
+        }
+        const totalDiscountInput = parseFloat($('#TotalDiscount').val()) || 0;
+        const grossTotal = parseFloat($('#GrossTotal').val()) || 0;
+
+        // Calculate discount amount
+        const grossAmount = quantity * price;
+        const disAmount = grossAmount * (disPer / 100);
+        const taxableAmt = grossAmount - disAmount;
+
+        const totalDiscountAmount = grossTotal * (totalDiscountInput / 100);
+        $("#TotalDiscountAmt").val(totalDiscountAmount.toFixed(2));
+
+        var AftBillDisc = 0;
+        if (grossTotal > 0 && totalDiscountAmount > 0) {
+            AftBillDisc = taxableAmt - ((taxableAmt * totalDiscountAmount) / grossTotal);
+        } else {
+            AftBillDisc = taxableAmt;
+        }
+        AftBillDisc = isNaN(AftBillDisc) ? 0 : AftBillDisc;
+
+        // Update discount and taxable amount
+        row.find('.DisAmount').val(disAmount.toFixed(2));
+        row.find('.TaxableAmt').val(taxableAmt.toFixed(2));
+        row.find('.AftBillDisc').val(AftBillDisc.toFixed(2));
+
+           const taxCode = row.find('.TaxCode option:selected');
+            var TextTax = row.find('.TaxCode option:selected').text().trim();
+
+            if (taxCode.length > 0 && taxCode.val() !== "") {
+                // Initialize all rates to 0
+                let taxRate = 0;
+                let cgstRate = 0;
+                let sgstRate = 0;
+                let igstRate = 0;
+                let utgstRate = 0;
+
+                // Check for UTGST pattern (e.g., "UTGST5%", "UTGST", "UTGST@@5%")
+                const utgstMatch = TextTax.match(/^UTGST\D*(\d+)?%?$/i);
+                if (utgstMatch) {
+                    utgstRate = parseFloat(utgstMatch[1]) || 0;
+                    taxRate = utgstRate;
+                }
+                // Check for IGST pattern (e.g., "IGST5%", "IGST", "IGST 18%")
+                else if (/^IGST/i.test(TextTax)) {
+                    const igstMatch = TextTax.match(/^IGST\D*(\d+)?%?$/i);
+                    igstRate = parseFloat(igstMatch?.[1]) || 0;
+                    taxRate = igstRate;
+                }
+                // Check for GST pattern (e.g., "GST18%", "GST")
+                else if (/^GST/i.test(TextTax)) {
+                    const gstMatch = TextTax.match(/^GST\D*(\d+)?%?$/i);
+                    const gstRate = parseFloat(gstMatch?.[1]) || 0;
+                    cgstRate = gstRate / 2;  // Split GST rate equally between CGST and SGST
+                    sgstRate = gstRate / 2;
+                    taxRate = gstRate;
+                }
+                // Fallback for other cases
+                else {
+                    taxRate = parseFloat(taxCode.data('rate')) || 0;
+                    cgstRate = parseFloat(taxCode.data('cgst')) || 0;
+                    sgstRate = parseFloat(taxCode.data('sgst')) || 0;
+                    igstRate = parseFloat(taxCode.data('igst')) || 0;
+                    utgstRate = parseFloat(taxCode.data('utgst')) || 0;
+                }
+
+                // Calculate tax amounts
+                const taxAmount = AftBillDisc * (taxRate / 100);
+                const cgstAmt = AftBillDisc * (cgstRate / 100);
+                const sgstAmt = AftBillDisc * (sgstRate / 100);
+                const igstAmt = AftBillDisc * (igstRate / 100);
+                const utgstAmt = AftBillDisc * (utgstRate / 100);
+                const totalAmount = AftBillDisc + taxAmount;
+
+                // Update tax fields
+                row.find('.TaxAmount').val(taxAmount.toFixed(2));
+                row.find('.CGSTRate').val(cgstRate.toFixed(2));
+                row.find('.CGSTAmt').val(cgstAmt.toFixed(2));
+                row.find('.SGSTRate').val(sgstRate.toFixed(2));
+                row.find('.SGSTAmt').val(sgstAmt.toFixed(2));
+                row.find('.IGSTRate').val(igstRate.toFixed(2));
+                row.find('.IGSTAmt').val(igstAmt.toFixed(2));
+                row.find('.UTGSTRate').val(utgstRate.toFixed(2));
+                row.find('.UTGSTAmt').val(utgstAmt.toFixed(2));
+                row.find('.TotalAmount').val(totalAmount.toFixed(2));
+            } else {
+                // Reset tax fields if no tax code selected
+                row.find('.TaxAmount, .CGSTAmt, .SGSTAmt, .IGSTAmt, .UTGSTAmt, .AftBillDisc').val('0.00');
+                row.find('.CGSTRate, .SGSTRate, .IGSTRate, .UTGSTRate').val('0.00');
+                row.find('.TotalAmount').val(taxableAmt.toFixed(2));
+            }
+            calculateTotalWeight();
+            calculateHeaderTotals();
+        }
+
+    // Function to calculate total weight
+    function calculateTotalWeight() {
+        let totalWeight = 0;
+        $('#mainitemtable tbody tr').each(function() {
+            const weight = parseFloat($(this).find('.Weight1').val()) || 0;
+            const quantity = parseFloat($(this).find('.Quantity').val()) || 0;
+            totalWeight += weight * quantity;
+        });
+        $('#TotalWeight').val(totalWeight.toFixed(2));
+    }
+    // Function to apply total discount to all line items
+    function applyTotalDiscount() {
+        const totalDiscountInput = parseFloat($('#TotalDiscount').val()) || 0;
+        const grossTotal = parseFloat($('#GrossTotal').val()) || 0;
+
+        // Validate that discount doesn't exceed 100%
+        if (totalDiscountInput > 100) {
+            Notify('error', 'Error', 'Discount percentage cannot exceed 100%');
+            $('#TotalDiscount').val('0');
+            return;
+        }
+        // Calculate total discount amount
+        const totalDiscountAmount = grossTotal * (totalDiscountInput / 100);
+        $("#TotalDiscountAmt").val(totalDiscountAmount.toFixed(2))
+
+        const table = $('#mainitemtable tbody');
+        const rows = table.find('tr');
+        if (rows.length === 0) return;
+
+        // Calculate total taxable amount (before discount)
+        rows.each(function() {
+            var row =$(this);
+            const TaxableAmt = parseFloat($(this).find('.TaxableAmt').val()) || 0;
+            var AftBillDisc =TaxableAmt-((TaxableAmt *totalDiscountAmount)/grossTotal)
+            $(this).find('.AftBillDisc').val(AftBillDisc|| 0) ;
+                    // Update tax fields
+           const taxCode = row.find('.TaxCode option:selected');
+            var TextTax = row.find('.TaxCode option:selected').text().trim();
+
+            if (taxCode.length > 0 && taxCode.val() !== "") {
+                // Initialize all rates to 0
+                let taxRate = 0;
+                let cgstRate = 0;
+                let sgstRate = 0;
+                let igstRate = 0;
+                let utgstRate = 0;
+
+                // Check for UTGST pattern (e.g., "UTGST5%", "UTGST", "UTGST@@5%")
+                const utgstMatch = TextTax.match(/^UTGST\D*(\d+)?%?$/i);
+                if (utgstMatch) {
+                    utgstRate = parseFloat(utgstMatch[1]) || 0;
+                    taxRate = utgstRate;
+                }
+                // Check for IGST pattern (e.g., "IGST5%", "IGST", "IGST 18%")
+                else if (/^IGST/i.test(TextTax)) {
+                    const igstMatch = TextTax.match(/^IGST\D*(\d+)?%?$/i);
+                    igstRate = parseFloat(igstMatch?.[1]) || 0;
+                    taxRate = igstRate;
+                }
+                // Check for GST pattern (e.g., "GST18%", "GST")
+                else if (/^GST/i.test(TextTax)) {
+                    const gstMatch = TextTax.match(/^GST\D*(\d+)?%?$/i);
+                    const gstRate = parseFloat(gstMatch?.[1]) || 0;
+                    cgstRate = gstRate / 2;  // Split GST rate equally between CGST and SGST
+                    sgstRate = gstRate / 2;
+                    taxRate = gstRate;
+                }
+                // Fallback for other cases
+                else {
+                    taxRate = parseFloat(taxCode.data('rate')) || 0;
+                    cgstRate = parseFloat(taxCode.data('cgst')) || 0;
+                    sgstRate = parseFloat(taxCode.data('sgst')) || 0;
+                    igstRate = parseFloat(taxCode.data('igst')) || 0;
+                    utgstRate = parseFloat(taxCode.data('utgst')) || 0;
+                }
+
+                // Calculate tax amounts
+                const taxAmount = AftBillDisc * (taxRate / 100);
+                const cgstAmt = AftBillDisc * (cgstRate / 100);
+                const sgstAmt = AftBillDisc * (sgstRate / 100);
+                const igstAmt = AftBillDisc * (igstRate / 100);
+                const utgstAmt = AftBillDisc * (utgstRate / 100);
+                const totalAmount = AftBillDisc + taxAmount;
+
+                // Update tax fields
+                row.find('.TaxAmount').val(taxAmount.toFixed(2));
+                row.find('.CGSTRate').val(cgstRate.toFixed(2));
+                row.find('.CGSTAmt').val(cgstAmt.toFixed(2));
+                row.find('.SGSTRate').val(sgstRate.toFixed(2));
+                row.find('.SGSTAmt').val(sgstAmt.toFixed(2));
+                row.find('.IGSTRate').val(igstRate.toFixed(2));
+                row.find('.IGSTAmt').val(igstAmt.toFixed(2));
+                row.find('.UTGSTRate').val(utgstRate.toFixed(2));
+                row.find('.UTGSTAmt').val(utgstAmt.toFixed(2));
+                row.find('.TotalAmount').val(totalAmount.toFixed(2));
+            } else {
+                // Reset tax fields if no tax code selected
+                row.find('.TaxAmount, .CGSTAmt, .SGSTAmt, .IGSTAmt, .UTGSTAmt, .AftBillDisc').val('0.00');
+                row.find('.CGSTRate, .SGSTRate, .IGSTRate, .UTGSTRate').val('0.00');
+                row.find('.TotalAmount').val(taxableAmt.toFixed(2));
+            }
+        });
+        calculateHeaderTotals();
+    }
+    // Add event handler for Total Discount field
+    $('#TotalDiscount').on('input', function() {
+        const discountValue = parseFloat($(this).val()) || 0;
+        // Validate discount percentage (0-100)
+        if (discountValue < 0 || discountValue > 100) {
+            Notify('error', 'Error', 'Discount must be between 0 and 100 percent');
+            $(this).val('0');
+            return;
+        }
+        applyTotalDiscount();
+    });
+    // Function to calculate header totals
+    function calculateHeaderTotals() {
+        let grossTotal = 0;
+        let discountTotal = 0;
+        let aftBillDisc = 0;
+        let gstTotal = 0;
+        let cgstTotal = 0;
+        let sgstTotal = 0;
+        let igstTotal = 0;
+        let utgstTotal = 0;
+
+        $('#mainitemtable tbody tr').each(function() {
+            const quantity = parseFloat($(this).find('.Quantity').val()) || 0;
+            const price = parseFloat($(this).find('.Price').val()) || 0;
+            const disPer = parseFloat($(this).find('.DisPer').val()) || 0;
+
+            const rowGross = quantity * price;
+            const rowDiscount = rowGross * (disPer / 100);
+           // const rowTaxable = rowGross - rowDiscount;
+
+            const rowTaxAmt = parseFloat($(this).find('.TaxAmount').val()) || 0;
+            const rowCGST = parseFloat($(this).find('.CGSTAmt').val()) || 0;
+            const rowSGST = parseFloat($(this).find('.SGSTAmt').val()) || 0;
+            const rowIGST = parseFloat($(this).find('.IGSTAmt').val()) || 0;
+            const rowUTGST = parseFloat($(this).find('.UTGSTAmt').val()) || 0;
+            const aftBillDisco = parseFloat($(this).find('.AftBillDisc').val()) || 0;
+            const totalAmount = parseFloat($(this).find('.TotalAmount').val()) || 0;
+            const rowTaxable = parseFloat($(this).find('.TaxableAmt').val()) || 0;
+
+            grossTotal += rowTaxable;
+            discountTotal += rowDiscount;
+            aftBillDisc += aftBillDisco;
+            gstTotal += rowTaxAmt;
+            cgstTotal += rowCGST;
+            sgstTotal += rowSGST;
+            igstTotal += rowIGST;
+            utgstTotal += rowUTGST;
+        });
+
+
+        // Calculate unrounded total
+        const unroundedTotal = aftBillDisc + gstTotal
+
+        // Round to nearest integer
+        const netTotal = Math.round(unroundedTotal);
+
+        // Calculate rounding adjustment
+        const roundingAmount = netTotal - unroundedTotal;
+
+        // Update header fields
+        $('#GrossTotal').val(grossTotal.toFixed(2));
+        $('#aftBillDisc').val(aftBillDisc.toFixed(2));
+        $('#GSTTotal').val(gstTotal.toFixed(2));
+        $('#CGSTTotal').val(cgstTotal.toFixed(2));
+        $('#SGSTTotal').val(sgstTotal.toFixed(2));
+        $('#IGSTTotal').val(igstTotal.toFixed(2));
+        $('#UTGSTTotal').val(utgstTotal.toFixed(2));
+        $('#NETTotal').val(netTotal.toFixed(2));
+        $('#Rounding').val(roundingAmount.toFixed(2));
+    }
+
+    // Call this function whenever line items change
+    $(document).on('input', '.Quantity, .Price, .DisPer, .TaxCode, #Rounding', function() {
+        calculateHeaderTotals();
+    });
+        function loadFiscalYears() {
+            $.ajax({
+                 url: '@Url.Action("GETOPENFYEAR", "Inventory")',
+                method: 'GET',
+                success: function(response) {
+                    const select = $('#FYearId');
+                    select.empty();
+
+                    response.forEach(function(year) {
+                        select.append(`<option value="${year.FYearId}">${year.FYear}</option>`);
+                    });
+                    loadDocNum($("#FYearId").val())
+                },
+                error: function(xhr) {
+                            Notify('error', 'Error', xhr.responseText );
+                }
+            });
+        }
+        $("#FYearId").change(function(){
+           loadDocNum($(this).val())
+        })
+        // Function to load warehouses
+        function loadDocNum(id) {
+            $.ajax({
+                url: '@Url.Action("GETJOBINDOCNUM", "Jobwork")',
+                method: 'GET',
+                data:{id:id},
+                success: function(response) {
+                    if(response[0].Success=="true"){
+                        $("#Docnum").val(response[0].Message)
+                    }else{
+                           Notify('error', response[0].Message,'');
+                    }
+                },
+                error: function(xhr) {
+                            Notify('error', 'Error', xhr.responseText );
+                }
+            });
+        }
+       // Function to load warehouses
+            function loadWarehouses(id,row,flag,whsid) {
+                // AJAX call to get warehouses
+                $.ajax({
+                    url: '@Url.Action("GETWHSUNLOKED", "Inventory")',
+                    method: 'GET',
+                    data:{id:id},
+                    success: function(response) {
+                        window.warehouses = response;
+                        populateWarehouses(row.find('.WhsCode'), row, flag, whsid);
+                    },
+                    error: function(xhr) {
+                    Notify('error', 'Error', xhr.responseText );
+                    }
+                });
+            }
+            function populateWarehouses(dropdown, row, flag, whsid) {
+                dropdown.empty();
+            //  dropdown.append('<option value="">Select Warehouse</option>');
+                if (window.warehouses) {
+                    window.warehouses.forEach(function(whs) {
+                        dropdown.append(`<option data-code="${whs.WhsCode}"  data-stock="${parseFloat(whs.Stock).toFixed(2)}"  value="${whs.ID}">${whs.WhsCode} - ${whs.WhsName}</option>`);
+                    });
+                    if(flag!=="F"){
+                        row.find('.StockInWhs').val(parseFloat(row.find(".WhsCode option:selected").data("stock")).toFixed(2) || 0);
+                    } else {
+                        row.find('.WhsCode').val(whsid);
+                    }
+                }
+            }
+            $(document).on("change",".WhsCode",function(){
+                var row = $(this).closest("tr");
+                var stock = $(this).find("option:selected").data("stock");
+                row.find(".StockInWhs").val(stock|| 0)
+            })
+           // Function to load warehouses
+            function LoadUOM(id,row,flag,uomid) {
+                $.ajax({
+                    url: '@Url.Action("GETALLUOMBYITEM", "Inventory")',
+                    method: 'GET',
+                    data:{id,id},
+                    success: function (response) {
+                        window.uoms = response;
+                        populateUOM(row, row.find('.ItemUOM'), flag, uomid);
+                    },
+                    error: function(xhr) {
+                    Notify('error', 'Error', xhr.responseText );
+                    }
+                });
+            }
+            // Function to populate warehouses dropdown
+            function populateUOM(row, dropdown, flag, uomid) {
+                dropdown.empty();
+                if (window.uoms) {
+                    window.uoms.forEach(function(uom) {
+                        dropdown.append(`<option data-mrp="${uom.MRP}" data-discount="${uom.Discount}" data-netamt='${uom.NetAmount}' value="${uom.UomID}">${uom.UomCode}</option>`);
+                    });
+                    if(flag !=="F"){
+                    var netamt =  row.find(".ItemUOM option:selected").attr("data-netamt")
+                    var mrp =  row.find(".ItemUOM option:selected").attr("data-mrp")
+                    var dis = row.find(".ItemUOM option:selected").attr("data-discount")
+                        row.find(".DisPer").val(dis)
+                        row.find(".Mrp").val(mrp)
+                        row.find(".NetAmt").val(netamt).trigger("input")
+                    } else {
+                        row.find('.ItemUOM').val(uomid);
+                    }
+                }
+            }
+            $(document).on("change", ".ItemUOM", function () {
+                var row = $(this).closest("tr");
+                var netamt = row.find(".ItemUOM option:selected").attr("data-netamt")
+                var mrp = row.find(".ItemUOM option:selected").attr("data-mrp")
+                var dis = row.find(".ItemUOM option:selected").attr("data-discount")
+                row.find(".DisPer").val(dis)
+                row.find(".Mrp").val(mrp)
+                row.find(".NetAmt").val(netamt).trigger("input")
+            })
+        function savedocument(flag) {
+            removeempty()
+            const headerData = getHeaderData();
+            const lineItems = getLineItems();
+            if (flag == "S") {
+                if (!validateForm(headerData, lineItems)) {
+                    return;
+                }
+            }
+            const data = {
+                header: headerData,
+                lines: lineItems
+            };
+            // AJAX call to save
+            $.ajax({
+                url: '@Url.Action("CREATEJOBWORKIN", "Jobwork")' + '?flag=' + flag + '&doctype=' + $("#doctype").val(),
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                beforeSend: function() {
+                    if (flag == "S") {
+                        $('#btnSave').prop('disabled', true).html('<i class="bi bi-hourglass"></i> Processing...');
+                    } else {
+                        $('#btnPark').prop('disabled', true).html('<i class="bi bi-p-circle"></i> Processing...');
+                    }
+                },
+                success: function(response) {
+                    if(response.success){
+                       Notify('success', response.message,'');
+                       currentDocEntry = response.docEntry;
+                       //$('#btnUpdate').prop('disabled', false);
+                       $('#btnDelete').prop('disabled', false);
+                       $('#btnCancel').prop('disabled', false);
+                       $('#DocumentEntry').val(response.docEntry);
+                       $('#addFilesButton').click();
+                        //  $("#btnReset").click();
+                        if (flag == "S") {
+                            loadFindRow(currentDocEntry)
+                        } else {
+                            $("#btnReset").click();
+                        }
+
+                    }else{
+                       Notify('error','Faild To Create ', response.message);
+                    }
+                },
+                error: function(xhr) {
+                    const errorMessage = xhr.responseText || 'Error loading ITEM GROUP';
+                    Notify('error', 'Error', errorMessage);
+                    if (flag == "S") {
+                        $('#btnSave').prop('disabled', false).html('<i class="bi bi-save"></i> Save');
+                    } else {
+                        $('#btnPark').prop('disabled', false).html('<i class="bi bi-p-circle"></i> Park');
+                    }
+
+                },complete: function() {
+                    if (flag == "S") {
+                        $('#btnSave').prop('disabled', false).html('<i class="bi bi-save"></i> Save');
+                    } else {
+                        $('#btnPark').prop('disabled', false).html('<i class="bi bi-p-circle"></i> Park');
+                    }
+                }
+            });
+        }
+        function removeempty(){
+            var tablerow= $('#mainitemtable tbody tr').length;
+            if(tablerow >1){
+                $('#mainitemtable tbody tr').each(function(){
+                     var row = $(this).closest("tr");
+                    if (row.length && !row.find('.ItemCode').val().trim()) {
+                        row.remove();
+                        return; // Stop execution if the previous row's ItemCode is empty
+                    }
+                });
+            }
+        }
+        function getHeaderData() {
+            return {
+                DocEntry: $('#DocumentEntry').val() || null,
+                Docnum: $('#Docnum').val(),
+                DocStatus: $("#DocStatus").val()|| "",
+                PostingDate: $('#PostingDate').val(),
+                DocumentDate: $('#DocumentDate').val(),
+                DeliveryDate: $('#DeliveryDate').val(),
+                PONo: $('#PONo').val(),
+                ProcessID: $('#ProcessID').val(),
+                VehicleNo: $('#VehicleNo').val(),
+                VendorCode: $('#VendorCode').val(),
+                TransMode: $('#TransMode').val(),
+                TotalWeight: parseFloat($('#TotalWeight').val()) || 0,
+                GrossTotal: parseFloat($('#GrossTotal').val()) || 0,
+                GSTTotal: parseFloat($('#GSTTotal').val()) || 0,
+                NETTotal: parseFloat($('#NETTotal').val()) || 0,
+                DisPer: parseFloat($('#TotalDiscount').val()) || 0,
+                DisAmount: parseFloat($('#TotalDiscountAmt').val()) || 0,
+                Rounding: parseFloat($('#Rounding').val()) || 0,
+                TotalAftBillDisc: parseFloat($('#aftBillDisc').val()) || 0,
+                FYearId: $('#FYearId').val(),
+                LedgerID: $('#LedgerCode').attr("data-id").toString() || null,
+                LedgerCode: $('#LedgerCode').val(),
+                LedgerName: $('#LedgerCode').attr("data-name"),
+                AddID: $('#AddID').val(),
+                AddressId: $('#AddID option:selected').text(),
+                RefNo: $('#RefNo').val(),
+                Remarks: $('#Remarks').val()
+            };
+        }
+        function getLineItems() {
+        const lineItems = [];
+        $('#mainitemtable tbody tr').each(function(index) {
+            const row = $(this);
+            lineItems.push({
+                ID: row.attr('data-id') || null,
+                DocEntry: null,
+                ItemID: row.find('.ItemCode').attr('data-id').toString() || null,
+                ItemCode: row.find('.ItemCode').val(),
+                ItemName: row.find('.ItemName').val(),
+                Quantity: parseFloat(row.find('.Quantity').val()) || 0,
+                OpenQuantity: parseFloat(row.find('.OpenQuantity').val()) || 0,
+                UnitePrice: parseFloat(row.find('.Price').val()) || 0,
+                DisPer: parseFloat(row.find('.DisPer').val()) || 0,
+                DisAmount: parseFloat(row.find('.DisAmount').val()) || 0,
+                Status:"O",
+                TaxableAmt: parseFloat(row.find('.TaxableAmt').val()) || 0,
+                TaxCodeId: row.find('.TaxCode').val() || null,
+                TaxCode: row.find('.TaxCode option:selected').text().trim() || '',
+                TaxRate: parseFloat(row.find('.TaxCode option:selected').attr('data-rate')) || 0,
+                TaxAmount: parseFloat(row.find('.TaxAmount').val()) || 0,
+                CGSTRate: parseFloat(row.find('.CGSTRate').val()) || 0,
+                CGSTAmt: parseFloat(row.find('.CGSTAmt').val()) || 0,
+                SGSTRate: parseFloat(row.find('.SGSTRate').val()) || 0,
+                SGSTAmt: parseFloat(row.find('.SGSTAmt').val()) || 0,
+                IGSTRate: parseFloat(row.find('.IGSTRate').val()) || 0,
+                IGSTAmt: parseFloat(row.find('.IGSTAmt').val()) || 0,
+                UTGSTRate: parseFloat(row.find('.UTGSTRate').val()) || 0,
+                UTGSTAmt: parseFloat(row.find('.UTGSTAmt').val()) || 0,
+                AftBillDisc: parseFloat(row.find('.AftBillDisc').val()) || 0,
+                UOMID: row.find('.ItemUOM').val().toString() || null,
+                UOMCode: row.find('.ItemUOM option:selected').text(),
+                HSNID: row.find('.ItemHSN').attr('data-id').toString() || null,
+                HSNCode: row.find('.ItemHSN').val(),
+                ItemCost: row.find('.ItemCost').val() || 0,
+                WHSID: row.find('.WhsCode').val(),
+                WhsCode: row.find('.WhsCode option:selected').attr("data-code"),
+                StockInWhs: row.find('.StockInWhs').val() || "0",
+                Weight1: parseFloat(row.find('.Weight1').val()) || 0,
+                AcctCode: row.find('.AcctCode').val(),
+                EanCode: row.find('.ItemEan').val(),
+                Remarks: row.find('.Remarks').val()
+            });
+        });
+        return lineItems;
+    }
+        function validateForm(header, lines) {
+
+            if (!header.PostingDate) {
+                Notify('error', 'Posting date is required','');
+                return false;
+            }
+
+            if (!header.DocumentDate) {
+                Notify('error', 'Document date is required','');
+                return false;
+            }
+
+            if(!header.LedgerCode) {
+                Notify('error', 'Customer is required','');
+                return false;
+            }
+
+            if (!header.FYearId) {
+                Notify('error', 'Fiscal year is required','');
+                return false;
+            }
+
+            if (lines.length === 0) {
+                Notify('error', 'At least one item is required','');
+                return false;
+            }
+            var index= 1;
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+
+                if (!line.ItemCode) {
+                    Notify('error', `Item code is required for line ${index }`,'');
+                    return false;
+                }
+
+                if (!line.WhsCode) {
+                    Notify('error', `Warehouse is required for line ${index}`,'');
+                    return false;
+                }
+
+                if (!line.Quantity || line.Quantity <= 0 || line.Quantity == "NaN") {
+                    Notify('error', `Valid quantity is required for line ${index}`,'');
+                    return false;
+                }
+
+
+                if (!line.AcctCode) {
+                    Notify('error', `Account is required for line ${index}`,'');
+                    return false;
+                }
+                index++;
+            }
+            return true;
+        }
+        function resetForm() {
+                currentDocEntry = null;
+                isEditMode = false;
+
+                // Reset header fields
+                $('#DocumentEntry').val('');
+                $('#Docnum').val('');
+                $('#DocStatus').val('O');
+                $('#PostingDate').val(new Date().toISOString().split('T')[0]);
+                $('#DocumentDate').val(new Date().toISOString().split('T')[0]);
+                $('#DeliveryDate').val(new Date().toISOString().split('T')[0]);
+                $('#FYearId').val('');
+                $('#LedgerCode').val('');
+                $('#LedgerCode').attr('data-id', ' ');
+                $('#LedgerCode').attr('data-name', ' ');
+                $('#LedgerCode').attr('data-code', ' ');
+                $('#AddID').empty().append('<option value="">Select</option>');
+                $('#RefNo').val('');
+                $('#Remarks').val('');
+                $('#PONo').val('');
+                $('#VehicleNo').val('');
+            $('#ProcessID').val('0');
+                $('#VendorCode').val('');
+                $('#TransMode').val('R');
+                $('#TotalWeight').val('0.00');
+
+                // Reset footer/total fields
+                $('#GrossTotal').val('0.00');
+                $('#TotalDiscount').val('0.00');
+                $('#TotalDiscountAmt').val('0.00');
+                $('#TaxableTotal').val('0.00');
+                $('#GSTTotal').val('0.00');
+                $('#CGSTTotal').val('0.00');
+                $('#SGSTTotal').val('0.00');
+                $('#IGSTTotal').val('0.00');
+                $('#UTGSTTotal').val('0.00');
+                $('#Rounding').val('0.00');
+                $('#NETTotal').val('0.00');
+               $('#aftBillDisc').val('0.00');
+                // Reset line items (keep one empty row)
+                $('#mainitemtable tbody').empty();
+                addNewLineItem();
+                ItemData = [];
+                // Reset buttons
+                $('#btnSave').prop('disabled', false);
+                $('#btnPark').prop('disabled', false);
+                $('#btnPrint').prop('disabled', true);
+            $('#btnDelete').prop('disabled', true);
+            $('#btnCopyTo').prop('disabled', true);
+                //$('#btnUpdate').prop('disabled', true);
+                // Reload fiscal years and document number
+                loadFiscalYears();
+            }
+        function formatDateForInput(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toISOString().split('T')[0];
+        }
+         // Modify the remove-line click handler
+        $(document).on('click', '.remove-line', function() {
+            const row = $(this).closest('tr');
+            const table = $('#mainitemtable tbody');
+            const rowCount = table.find('tr').length;
+
+            if (rowCount > 1) {
+                row.remove();
+
+                // Update row numbers
+                table.find('tr').each(function(index) {
+                    $(this).find('td:first').text(index + 1);
+                });
+
+                // Disable remove button if only one row left
+                if (table.find('tr').length === 1) {
+                    table.find('tr').first().find('.remove-line').prop('disabled', true);
+                }
+
+                // Recalculate totals after deletion
+                calculateHeaderTotals();
+                calculateTotalWeight();
+            } else {
+                Notify('warning', 'At least one item is required');
+            }
+        });
+        $(document).on('click', '.openmodal', function() {
+            selectedRowIndex = null;
+            selectedItemId = null;
+            const row = $(this).closest('tr');
+            selectedRowIndex = row.index();
+        });
+
+        $(document).on('click', '.btnSelectItem', function() {
+            const row = $(this).closest('tr');
+            if (selectedRowIndex !== null) {
+                const targetRow = $('#mainitemtable tbody tr').eq(selectedRowIndex);
+                SetItem($(this).attr('data-item-id'), targetRow)
+                $('#itemSearchModal').modal('hide');
+            } else {
+                Notify('warning', 'No target row selected','');
+            }
+        });
+        $(document).on('click',".opentaxeblemodal",function(){
+            const row = $(this).closest('tr');
+            $("#rowtaxeble").val(row.find(".AftBillDisc").val())
+            $("#rowtaxamount").val(row.find(".TaxAmount").val())
+            $("#rowCGSTTotal").val(row.find(".CGSTAmt").val())
+            $("#rowSGSTTotal").val(row.find(".SGSTAmt").val())
+            $("#rowIGSTTotal").val(row.find(".IGSTAmt").val())
+            $("#rowUTGSTTotal").val(row.find(".UTGSTAmt").val())
+            $("#taxDetailsModalRow").modal("show")
+        })
+        // BP SEARCH
+        {
+            let $activeInput = null;
+            const $suggestionContainer = $('<div id="ItemSuggestions" class="suggestions-container"></div>')
+                .appendTo('body')
+                .hide();
+            let searchTimer = null;
+            $(document).on('input', '#LedgerCode', function () {
+                    const $input = $(this);
+                    const value = $input.val().trim();
+                    $activeInput = $input;
+                    if (value == "") {
+                        $suggestionContainer.hide();
+                        return;
+                    }
+                    clearTimeout(searchTimer);
+                    searchTimer = setTimeout(() => {
+                        $.ajax({
+                            url: '@Url.Action("GETBPPARTNER", "Master")',
+                            type: 'GET',
+                            data: { type: "C", term: value },
+                            success: function (data) {
+                                $suggestionContainer.empty();
+                                if (!data || data.length === 0) {
+                                    $suggestionContainer.hide();
+                                    return;
+                                }
+                                data.forEach(item => {
+                                    $suggestionContainer.append(`
+                                        <div class="suggestion-item bpset"
+                                            data-id="${item.ID}"
+                                            data-code="${item.Code}"
+                                            data-name="${item.GroupName}">
+                                            ${item.Code} - ${item.GroupName} - ${item.MobileNo}
+                                        </div>
+                                    `);
+                                });
+                                const offset = $input.offset();
+                                $suggestionContainer.css({
+                                    top: offset.top + $input.outerHeight(),
+                                    left: offset.left,
+                                    width: $input.outerWidth(),
+                                    position: 'absolute',
+                                    zIndex: 1000
+                                }).show();
+                            }
+                        });
+                    }, 200); // debounce delay
+            });
+            $('#ledegerSearchTable').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: {
+                    url: '@Url.Action("GETBPPARTNER1", "Master")',
+                    type: "GET",
+                    data: { type: 'C'},
+                },
+                columns: [
+                    {
+                        data: null,
+                        title: "Sr No",
+                        render: function (data, type, row, meta) {
+                            return meta.row + 1;
+                        },
+                        className: "text-center",
+                        orderable: false
+                    },
+                    {
+                        data: null,
+                        title: "Action",
+                        className: "text-center nowrap",
+                        orderable: false,
+                        render: function (data, type, row) {
+                            return `
+                  <div class="d-flex justify-content-center gap-1">
+                      <button class="btn btn-sm btn-primary bp-edit" title="Edit" data-id="${row.ID}" data-code="${row.Code}" data-name="${row.GroupName}">
+                          <i class="bi bi-pencil"></i>
+                      </button>
+                  </div>`;
+                        }
+                    },
+                    { data: "Code", title: "Ledger Code" },
+                    { data: "GroupName", title: "Group Name" },
+                ],
+                pageLength: 10, // ✅ change here
+                responsive: true
+            });
+
+
+                        $(document).on('click', '.bpset,.bp-edit', function () {
+                            var id = $(this).attr("data-id");
+                            var code = $(this).attr("data-code");
+                            var name = $(this).attr("data-name");
+                            $("#ledgerListModal").modal("hide")
+                            Loadbp(id)
+                            CheckOverDue(id)
+                            $suggestionContainer.hide();
+                        });
+
+                       function CheckOverDue(Ledgerid) {
+                            $.ajax({
+                                url: '@Url.Action("CHECKOVERDUE", "Sales")',
+                                method: 'GET',
+                                data: { id: Ledgerid },
+                                success: function (response) {
+                                    if (Array.isArray(response) && response.length > 0) {
+                                        if (parseInt(response[0].OverDue) > 0) {
+                                            Swal.fire("Overdue : " + parseFloat(response[0].OverDue).toFixed(2), '', "info");
+                                        }
+                                    }
+                                },
+                                error: function (xhr) {
+                                    Notify('error', 'Error', xhr.responseText || 'Failed to load overdue.');
+                                }
+                            });
+                       }
+                        $(document).on('keydown', function (e) {
+                            if (!$activeInput) return;
+                            const $items = $suggestionContainer.find('.suggestion-item');
+                            if (!$items.length) return;
+                            const $current = $items.filter('.suggestion-item-active');
+                            let index = $items.index($current);
+                            if (e.key === "ArrowDown") {
+                                e.preventDefault();
+                                if (index < $items.length - 1) {
+                                    $current.removeClass('suggestion-item-active');
+                                    $items.eq(index + 1).addClass('suggestion-item-active');
+                                }
+
+                            }
+                            else if (e.key === "ArrowUp") {
+                                e.preventDefault();
+                                if (index > 0) {
+                                    $current.removeClass('suggestion-item-active');
+                                    $items.eq(index - 1).addClass('suggestion-item-active');
+                                }
+                            } else if (e.key === "Enter") {
+                                e.preventDefault();
+                                if ($current.length) {
+                                    $current.click();
+                                }
+                            }
+                        });
+                         function GETADDRESS(defaultValue,Ledgerid) {
+                     if (!Ledgerid) {
+                         return;
+                     }
+                     $.ajax({
+                         url: '@Url.Action("GETADDBYLEDGER", "Inventory")', // This must be in a Razor .cshtml view
+                         method: 'GET',
+                         data: { id: Ledgerid },
+                         success: function(response) {
+                             const select = $('#AddID');
+                             select.empty();
+
+                             if (Array.isArray(response) && response.length > 0) {
+                                 response.forEach(function(add) {
+                                     // Replace these keys with the correct ones from your response JSON
+                                     const addId = add.AddID || add.addID || add.id;
+                                     const addressName = add.AddressId || add.AddressName || add.name;
+                                     select.append(`<option value="${addId}">${addressName}</option>`);
+                                 });
+
+                                 if (defaultValue) {
+                                     const found = select.find(`option[value="${defaultValue}"]`).length > 0;
+                                     if (found) {
+                                         select.val(defaultValue);
+                                     } else {
+                                         console.warn("Default value not found in options.");
+                                     }
+                                 }
+                             } else {
+                                 select.append(`<option value=""></option>`);
+                             }
+                         },
+                         error: function(xhr) {
+                             Notify('error', 'Error', xhr.responseText || 'Failed to load addresses.');
+                         }
+                     });
+                 }
+            }
+                 // Item Search
+{
+    let $activeInput = null;
+    let searchTimer = null;
+    // Create suggestion container once
+    const $suggestionContainer = $('<div id="ItemSuggestions" class="suggestions-container"></div>')
+        .appendTo('body')
+        .hide();
+    // ====================== SEARCH ON INPUT ======================
+    $(document).on('input', '.ItemCode, .ItemName', function () {
+
+        const $input = $(this);
+        const value = $input.val().trim();
+        $activeInput = $input;
+        if (value== "") {
+            $suggestionContainer.hide();
+            return;
+        }
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+            $.ajax({
+                url: '@Url.Action("SearchItemsSale","Inventory")',
+                type: 'GET',
+                data: { term: value },
+                success: function (data) {
+                    $suggestionContainer.empty();
+                    if (!data || data.length === 0) {
+                        $suggestionContainer.hide();
+                        return;
+                    }
+                    data.forEach(item => {
+                        $suggestionContainer.append(`
+                            <div class="suggestion-item MItemList"
+                                data-id="${item.ItemID}"
+                                data-code="${item.ItemCode}"
+                                data-name="${item.ItemName}">
+                                ${item.ItemCode} - ${item.ItemName}
+                            </div>
+                        `);
+                    });
+                    const offset = $input.offset();
+                    $suggestionContainer.css({
+                        top: offset.top + $input.outerHeight(),
+                        left: offset.left,
+                        width: $input.outerWidth(),
+                        position: 'absolute',
+                        zIndex: 1000
+                    }).show();
+                }
+            });
+        }, 200); // debounce delay
+    });
+    // ====================== CLICK SUGGESTION ======================
+    $(document).on('click', '.MItemList', function () {
+        if (!$activeInput) return;
+        const id = $(this).attr('data-id');
+        const row = $activeInput.closest('tr');
+        SetItem(id, row);
+        $suggestionContainer.hide();
+    });
+    // ====================== KEYBOARD NAVIGATION ======================
+
+    $(document).on('keydown', function (e) {
+        if (!$activeInput) return;
+        const $items = $suggestionContainer.find('.suggestion-item');
+        if (!$items.length) return;
+        const $current = $items.filter('.suggestion-item-active');
+        let index = $items.index($current);
+        if (e.key === "ArrowDown") {
+            e.preventDefault();
+            if (index < $items.length - 1) {
+                $current.removeClass('suggestion-item-active');
+                $items.eq(index + 1).addClass('suggestion-item-active');
+            }
+
+        } else if (e.key === "ArrowUp") {
+
+            e.preventDefault();
+
+            if (index > 0) {
+                $current.removeClass('suggestion-item-active');
+                $items.eq(index - 1).addClass('suggestion-item-active');
+            }
+
+        } else if (e.key === "Enter") {
+
+            e.preventDefault();
+
+            if ($current.length) {
+                $current.click();
+            }
+
+        }
+
+    });
+
+    // ====================== CLOSE SUGGESTION ======================
+    $(document).on('click', function (e) {
+        if (!$(e.target).closest('.suggestions-container, .ItemCode, .ItemName').length) {
+            $suggestionContainer.hide();
+        }
+    });
+    // ====================== ITEM CODE DIRECT SEARCH ======================
+    $(document).on("change", ".ItemCode", function () {
+        const row = $(this).closest("tr");
+        let code = $(this).val().trim();
+        let qty = 1;
+        if (code.includes("_")) {
+            const parts = code.split("_");
+            code = parts[0];
+            qty = parts[1];
+        }
+        if (code.length >= 4) {
+            SearchItemByCode(code, row, 'code', qty);
+        }
+    });
+    // ====================== GET ITEM BY CODE ======================
+    function SearchItemByCode(searchValue, row, searchType, qty) {
+        if (!searchValue) return;
+        $.ajax({
+            type: "GET",
+            url: '@Url.Action("GETACTIVEITEMSBYIDSALE", "Inventory")',
+            data: {
+                id: searchValue,
+                searchType: searchType
+            },
+            success: function (data) {
+                if (!data || data.length === 0) {
+                    Notify('warning', 'Not Found', 'Item not found');
+                    return;
+                }
+                const item = data[0];
+                LoadItemData(item, row, qty);
+            },
+            error: function (xhr) {
+                Notify('error', 'Error', xhr.responseText || 'Error loading item');
+            }
+        });
+    }
+    // ====================== GET ITEM BY ID ======================
+     function SetItem(id, row) {
+        if (!id) return;
+        $.ajax({
+            type: "GET",
+            url: '@Url.Action("GETACTIVEITEMSBYIDSALE", "Inventory")',
+            data: { id: id },
+            success: function (data) {
+                if (!data || data.length === 0) return;
+                const item = data[0];
+                LoadItemData(item, row, 1);
+            },
+            error: function (xhr) {
+                Notify('error', 'Error', xhr.responseText || 'Error loading item');
+            }
+        });
+    }
+    // ====================== LOAD ITEM DATA ======================
+    function LoadItemData(item, row, qty) {
+        LoadUOM(item.ItemID, row, "", "");
+        loadWarehouses(item.ItemID, row, "", "");
+        loadTaxCodes(item.TaxCodeId, row, row.find('.TaxCode'));
+        row.find('.Status').val("O");
+        row.find('.BaseLine, .BaseDocEntry, .BaseObjType').val("");
+        row.find('.ItemCode').val(item.ItemCode).attr("data-id", item.ItemID);
+        row.find('.ItemName').val(item.ItemName);
+        row.find('.ItemHSN').val(item.HSNCode).attr("data-id", item.HSNID);
+        row.find('.ItemUOM').val(item.UomCode);
+        row.find('.ItemEan').val(item.EanCode);
+        row.find('.AcctCode').val(item.AcctCode);
+        row.find('.Price').val(item.Price || "0");
+        row.find('.Weight1').val(item.Weight1 || 0);
+        row.find('.ItemCost').val(item.ItemCost || 0);
+        row.find('.Width').val(parseFloat(item.Width || 0).toFixed(2));
+        row.find('.Height').val(parseFloat(item.Height || 0).toFixed(2));
+        row.find('.Quantity').val(qty);
+        $("#btnAddLine").click();
+    }
+    // ====================== DUPLICATE ITEM CHECK ======================
+    function validateduplicateitem(id) {
+        let index = 1;
+        let isDuplicate = false;
+        $('#mainitemtable tbody tr').each(function () {
+            const tablid = $(this).find(".ItemCode").attr('data-id');
+            if (id == tablid) {
+                Notify('error', 'Item Already Selected In Line No ' + index, '');
+                isDuplicate = true;
+                return false;
+            }
+            index++;
+        });
+        return !isDuplicate;
+    }
+    $('#itemSearchTable').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: {
+            url: '@Url.Action("GETACTIVEITEMSSALE", "Inventory")',
+            type: "GET"
+        },
+        columns: [
+            {
+                data: null,
+                render: function (data, type, row) {
+                    return `<button
+                                class="btn btn-sm btn-primary btnSelectItem"
+                                data-item-id="${row.ItemID}"
+                                data-item-name="${row.ItemName}">
+                                Select
+                            </button>`;
+                },
+                orderable: false,
+                searchable: false
+            },
+            { data: "ItemCode" },
+            { data: "EanCode" },
+            { data: "ItemName" , className: "text-nowrap"  },
+            { data: "UomCode" },
+            { data: "HSNCode" },
+            { data: "ItmGrpNam" }
+        ],
+        pageLength: 10, // ✅ change here
+        responsive: true
+    });
+
+}
+        //Find Mode
+        {
+            $("#btnFind").click(function(){
+                $("#fdocid").val("")
+                $("#frefno,#rrefno").val("")
+               $('.datepicker').val(new Date().toISOString().split('T')[0]);
+               Findmode()
+            })
+            $("#FindBtnSearch").click(function(){
+               Findmode()
+            })
+            $("#FindBtnReset").click(function(){
+              $("#fdocid").val("")
+              $("#frefno,#rrefno").val("")
+                $("#ffromdate,#ftodate").val("")
+            })
+            function Findmode() {
+                var obj = {
+                    doctype: $("#doctype").val() || '',
+                    docid: $("#fdocid").val() || '',
+                    refno: $("#frefno").val() || '',
+                    fromdate: $("#ffromdate").val() || '',
+                    todate: $("#ftodate").val() || '',
+                    docEntry:'',
+                };
+                $.ajax({
+                    url: '@Url.Action("FINDMODE", "Inventory")',
+                    method: 'GET',
+                    data: obj,
+                    success: function(response) {
+                        const tableBody = $('#receiptListTable tbody');
+                        if ($.fn.DataTable.isDataTable('#receiptListTable')) {
+                            $('#receiptListTable').DataTable().destroy();
+                        }
+                        tableBody.empty();
+                        response.header.forEach(function(receipt) {
+                            const row = `
+                                <tr data-docentry='${receipt.DocEntry}'>
+                                    <td>${receipt.Docnum}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary select-findrow" data-docentry="${receipt.DocEntry}">
+                                            <i class="bi bi-check"></i> Select
+                                        </button>
+                                    </td>
+                                    <td>${receipt.For_PostingDate}</td>
+                                    <td>${receipt.RefNo || ''}</td>
+                                    <td>${receipt.For_DocStatus}</td>
+                                    <td>${receipt.Remarks || ''}</td>
+                                    <td>${receipt.CretedByUName}</td>
+                                </tr>
+                            `;
+                            tableBody.append(row);
+                        });
+
+                        // ✅ Reinitialize DataTable
+                        $('#receiptListTable').DataTable({
+                            dom: '<"top"lf>rt<"bottom"ip>',
+                            pageLength: 10,
+                            lengthMenu: [5, 10, 25, 50, 100],
+                            responsive: true,
+                            columnDefs: [
+                                { orderable: false, targets: [6] }
+                            ]
+                        });
+
+                        // ✅ Attach event handler (only once if possible, or inside a separate setup)
+                        $('#receiptListTable').off('click', '.select-findrow').on('click', '.select-findrow', function () {
+                            const docEntry = $(this).data('docentry');
+                            loadFindRow(docEntry);
+                            $('#receiptListModal').modal('hide');
+                        });
+                    },
+                    error: function(xhr, status, error) {
+                        Notify('error', 'Failed to load receipt list', '');
+                    }
+                });
+
+
+            }
+            function loadFindRow(docEntry) {
+                $.ajax({
+                    url: '@Url.Action("FINDMODE", "Inventory")',
+                    method: 'GET',
+                    data: { doctype: $("#doctype").val(), docEntry: docEntry },
+                    success: async function (response) {
+                        if (!response || !response.header?.length) {
+                            Notify('error', 'Document not found');
+                            return;
+                        }
+
+                        const header = response.header[0];
+                        const rows = response.row || [];
+
+                        // Populate header fields in bulk
+                        const headerMapping = {
+                            '#DocumentEntry': header.DocEntry,
+                            '#Docnum': header.Docnum,
+                            '#DocStatus': header.DocStatus,
+                            '#PostingDate': formatDateForInput(header.For_PostingDate),
+                            '#DocumentDate': formatDateForInput(header.For_DocumentDate),
+                            '#DeliveryDate': formatDateForInput(header.For_DeliveryDate),
+                            '#FYearId': header.FYearId,
+                            '#LedgerCode': header.LedgerCode,
+                            '#RefNo': header.RefNo,
+                            '#Remarks': header.Remarks,
+                            '#PONo': header.PONo,
+                            '#VehicleNo': header.VehicleNo,
+                            '#VendorCode': header.VendorCode,
+                            '#ProcessID': header.ProcessID,
+                            '#TransMode': header.TransMode,
+                            '#TotalWeight': header.TotalWeight,
+                            '#GrossTotal': header.GrossTotal,
+                            '#TotalDiscount':parseFloat(header.DisPer).toFixed(2),
+                            '#TotalDiscountAmt':parseFloat(header.DisAmount).toFixed(2),
+                            '#aftBillDisc': header.TotalAftBillDisc,
+                            '#GSTTotal': header.GSTTotal,
+                            '#NETTotal': header.NETTotal,
+                            '#Rounding': header.Rounding
+                        };
+                        function formatDateForInput(dateStr) {
+                            const [day, month, year] = dateStr.split("-");
+                            return `${year}-${month}-${day}`; // YYYY-MM-DD
+                        }
+                        for (const [selector, value] of Object.entries(headerMapping)) {
+                            $(selector).val(value);
+                        }
+
+                        $('#LedgerCode')
+                            .attr('data-id', header.LedgerID)
+                            .attr('data-name', header.LedgerName)
+                            .attr('data-code', header.LedgerCode);
+
+                        GETADDRESS(header.AddID, header.LedgerID);
+
+                        // Clear rows
+                        $('#mainitemtable tbody').empty();
+
+                        // Process rows in parallel
+                        const rowPromises = rows.map(async (line, index) => {
+                            addNewLineItem();
+                            const $row = $('#mainitemtable tbody tr').last();
+
+                            // Pre-fill static fields (avoid multiple .find calls)
+                            $row.find('.ItemCode').val(line.ItemCode).attr('data-id', line.ItemID);
+                            $row.find('.ItemName').val(line.ItemName);
+                            $row.find('.ItemHSN').val(line.HSNCode).attr('data-id', line.HSNID);
+                            $row.find('.ItemEan').val(line.EanCode);
+                            $row.find('.ItemCost').val(line.ItemCost);
+                            $row.find('.Quantity').val(parseFloat(line.Quantity).toFixed(2));
+                            $row.find('.OpenQuantity').val(parseFloat(line.OpenQuantity).toFixed(2));
+                            $row.find('.Price').val(parseFloat(line.UnitePrice).toFixed(2));
+                            $row.find('.DisPer').val(parseFloat(line.DisPer).toFixed(2));
+                            $row.find('.Weight1').val(parseFloat(line.Weight1).toFixed(2));
+                            $row.find('.Remarks').val(line.Remarks);
+                            $row.find('.AcctCode').val(line.AcctCode);
+                            if (header.DocStatus == "C") {
+
+
+                                $row.addClass("table-info")
+                                        .attr("data-doc-status", "closed"); // Mark row for easy CSS/JS targeting
+                            }
+
+                            // Load UOM, Warehouse, TaxCode in sequence but without arbitrary timeouts
+                            await LoadUOM(line.ItemID, $row, "F", line.UOMID);
+                            await loadWarehouses(line.ItemID, $row, "F", line.WHSID);
+                            $row.find('.StockInWhs').val(parseFloat(line.StockInWhs).toFixed(2));
+
+                            await loadTaxCodes(line.TaxCodeId, $row, $row.find('.TaxCode'));
+                            $row.find('.TaxCode').val(line.TaxCodeId);
+
+                            calculateRowAmounts($row);
+                        });
+
+                        await Promise.all(rowPromises);
+                            // Disable all remove-line buttons
+                            if (header.DocStatus == "C") {
+                                $('#mainitemtable .remove-line')
+                                        .prop('disabled', true)
+                                        .attr("title", "Cannot remove - Document is closed");
+                            }
+
+                        // Final buttons state
+                        $('#btnPark').prop('disabled', true);
+                        $('#btnSave').prop('disabled', false);
+                        $('#btnPrint').prop('disabled', false);
+                        $('#btnDelete').prop('disabled', false);
+                        $('#btnCopyTo').prop('disabled', false);
+                        if (header.DocStatus=="C") {
+                        $('#btnSave').prop('disabled', true);
+                             $('#btnCopyTo').prop('disabled', true);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Error loading receipt:', error);
+                        Notify('error', 'Failed to load receipt');
+                    }
+                });
+            }
+        }
+       //Resume
+        {
+            loadUsers()
+            function loadUsers() {
+                $.ajax({
+                    type: "GET",
+                    url: '@Url.Action("GETUSERS", "Auth")',
+                    contentType: "application/json; charset=utf-8",
+                    cache: true,
+                    success: function (data) {
+                        if(data.length) {
+                            const $select = $('#rUserid');
+                            $select.empty();
+                            $select.append('<option value="">Select User</option>');
+                            data.forEach(user => {
+                                $select.append(`<option value="${user.UserID}">${user.Username}</option>`);
+                            });
+                        }
+                    },
+                    error: function (xhr) {
+                        const errorMessage = xhr.responseJSON?.error || 'Error loading users';
+                        Notify('error', 'Error', errorMessage);
+                    }
+                });
+            }
+            $("#btnResume").click(function(){
+                $("#fdocid").val("")
+                $("#frefno,#rrefno").val("")
+                $('.datepicker').val(new Date().toISOString().split('T')[0]);
+                Resume()
+            })
+            $("#ResumeBtnSearch").click(function(){
+                Resume()
+            })
+            $("#ResumeBtnReset").click(function(){
+                $("#rrefno").val("")
+                $('.datepicker').val(new Date().toISOString().split('T')[0]);
+            })
+             function Resume() {
+                var obj = {
+                    doctype: $("#doctype").val() || '',
+                    refno: $("#rrefno").val() || '',
+                    fromdate: $("#rfromdate").val() || '',
+                    todate: $("#rtodate").val() || '',
+                    Userid: $("#rUserid").val() || '',
+                    docEntry:'',
+                };
+                $.ajax({
+                    url: '@Url.Action("RESUMEPARK", "Inventory")',
+                    method: 'GET',
+                    data: obj,
+                    success: function (response) {
+                        const tableBody = $('#ResumeModaltbl tbody');
+                        if ($.fn.DataTable.isDataTable('#ResumeModaltbl')) {
+                            $('#ResumeModaltbl').DataTable().destroy();
+                        }
+                        tableBody.empty();
+                        // ✅ Check if response is valid and has data
+                        if (!response || response.length === 0) {
+
+                            return;
+                        }
+                        var payload = JSON.parse(response[0].Payload);
+                        var index = 1;
+                        response.forEach(function(receipt) {
+                            const row = `
+                                <tr data-docentry='${receipt.DocEntry}'>
+                                    <td>${index}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary select-findrow" data-docentry="${receipt.DocEntry}">
+                                            <i class="bi bi-check"></i> Select
+                                        </button>
+                                    </td>
+                                    <td>${receipt.CreatedDate}</td>
+                                    <td>${receipt.RefNo || ''}</td>
+                                    <td>${receipt.CretedByUName}</td>
+                                    <td hidden class='Payload'>${receipt.Payload}</td>
+                                </tr>
+                            `;
+                            tableBody.append(row);
+                            index++;
+                        });
+
+                        // ✅ Reinitialize DataTable
+                        $('#ResumeModaltbl').DataTable({
+                            dom: '<"top"lf>rt<"bottom"ip>',
+                            pageLength: 10,
+                            lengthMenu: [5, 10, 25, 50, 100],
+                            responsive: true,
+                            columnDefs: [
+                                { orderable: false, targets: [] }
+                            ]
+                        });
+
+                        // ✅ Attach event handler (only once if possible, or inside a separate setup)
+                        $('#ResumeModaltbl').off('click', '.select-findrow').on('click', '.select-findrow', function () {
+                            const docEntry = $(this).data('docentry');
+                            const row = $(this).closest("tr");
+                            var data = row.find(".Payload").text();
+                            loadresume(JSON.parse(data), docEntry);
+                            $('#ResumeModal').modal('hide');
+                        });
+                    },
+                    error: function(xhr, status, error) {
+                        Notify('error', 'Failed to load receipt list', '');
+                    }
+                });
+                 async  function loadresume(response, docEntry) {
+                    isEditMode = true;
+                    var item =response.header;
+                    const header = response.header;
+                    const rows = response.lines || [];
+                    // Populate header fields in bulk
+                    const headerMapping = {
+                        '#DocumentEntry': header.DocEntry,
+                        '#Docnum': header.Docnum,
+                        '#PostingDate': formatDateForInput(header.PostingDate),
+                        '#DocumentDate': formatDateForInput(header.DocumentDate),
+                        '#DeliveryDate': formatDateForInput(header.DeliveryDate),
+                        '#FYearId': header.FYearId,
+                        '#LedgerCode': header.LedgerCode,
+                        '#RefNo': header.RefNo,
+                        '#Remarks': header.Remarks,
+                        '#PONo': header.PONo,
+                        '#ProcessID': header.ProcessID,
+                        '#VehicleNo': header.VehicleNo,
+                        '#VendorCode': header.VendorCode,
+                        '#TransMode': header.TransMode,
+                        '#TotalWeight': header.TotalWeight,
+                        '#GrossTotal': header.GrossTotal,
+                        '#TotalDiscount': parseFloat(header.DisPer).toFixed(2),
+                        '#TotalDiscountAmt': parseFloat(header.DisAmount).toFixed(2),
+                        '#aftBillDisc': header.TotalAftBillDisc,
+                        '#GSTTotal': header.GSTTotal,
+                        '#NETTotal': header.NETTotal,
+                        '#Rounding': header.Rounding
+                    };
+
+                    for (const [selector, value] of Object.entries(headerMapping)) {
+                        $(selector).val(value);
+                    }
+                    $("#FYearId").trigger("change")
+                    $('#LedgerCode')
+                        .attr('data-id', header.LedgerID)
+                        .attr('data-name', header.LedgerName)
+                        .attr('data-code', header.LedgerCode);
+
+                    GETADDRESS(header.AddID, header.LedgerID);
+
+                    // Clear rows
+                    $('#mainitemtable tbody').empty();
+
+                    // Process rows in parallel
+                    const rowPromises = rows.map(async (line, index) => {
+                        addNewLineItem();
+                        const $row = $('#mainitemtable tbody tr').last();
+
+                        // Pre-fill static fields (avoid multiple .find calls)
+                        $row.find('.ItemCode').val(line.ItemCode).attr('data-id', line.ItemID);
+                        $row.find('.ItemName').val(line.ItemName);
+                        $row.find('.ItemHSN').val(line.HSNCode).attr('data-id', line.HSNID);
+                        $row.find('.ItemEan').val(line.EanCode);
+                        $row.find('.ItemCost').val(line.ItemCost);
+                        $row.find('.Quantity').val(parseFloat(line.Quantity).toFixed(2));
+                        $row.find('.OpenQuantity').val(parseFloat(line.OpenQuantity).toFixed(2));
+                        $row.find('.Price').val(parseFloat(line.UnitePrice).toFixed(2));
+                        $row.find('.DisPer').val(parseFloat(line.DisPer).toFixed(2));
+                        $row.find('.Weight1').val(parseFloat(line.Weight1).toFixed(2));
+                        $row.find('.Remarks').val(line.Remarks);
+                        $row.find('.AcctCode').val(line.AcctCode);
+
+                        // Load UOM, Warehouse, TaxCode in sequence but without arbitrary timeouts
+                        await LoadUOM(line.ItemID, $row, "F", line.UOMID);
+                        await loadWarehouses(line.ItemID, $row, "F", line.WHSID);
+                        $row.find('.StockInWhs').val(parseFloat(line.StockInWhs).toFixed(2));
+
+                        await loadTaxCodes(line.TaxCodeId, $row, $row.find('.TaxCode'));
+                        $row.find('.TaxCode').val(line.TaxCodeId);
+
+                        calculateRowAmounts($row);
+                    });
+
+                    await Promise.all(rowPromises);
+                    // Disable all remove-line buttons
+                    //if (header.DocStatus == "C") {
+                    //    $('#mainitemtable .remove-line')
+                    //        .prop('disabled', true)
+                    //        .attr("title", "Cannot remove - Document is closed");
+                    //}
+
+                    // Final buttons state
+                    $('#btnSave').prop('disabled', false);
+                    $('#btnDelete').prop('disabled', false);
+                    $('#btnPark').prop('disabled', false)
+                     $('#btnPrint').prop('disabled', true)
+                     $('#btnCopyTo').prop('disabled', true);
+                    $.ajax({
+                        url: '@Url.Action("DELETEPARKDOC", "Inventory")',
+                        method: 'GET',
+                        data: { id: docEntry },
+                        success: function (response) {
+                            Resume()
+                        },
+                        error: function(xhr, status, error) {
+                            Notify('error', 'Failed to load receipt list', '');
+                        }
+                    });
+                }
+            }
+        }
+         //region Process Master
+         {
+            // PAGE LOAD
+            $(document).ready(function () {
+                loadProcessData();
+                $('#btnProcessSave').click(function () {
+                    const id = $('#Process_ID').val();
+                    if (id) {
+                        updateProcess();
+                    } else {
+                        createProcess();
+                    }
+                });
+                $('#btnProcessReset').click(resetProcessForm);
+            });
+
+            // LOAD DATA
+            function loadProcessData() {
+                $.ajax({
+                    type: "GET",
+                    url:'@Url.Action("GETPROCESS", "Production")',
+                    success: function (data) {
+                        const $tbody = $("#ProMaster tbody");
+                        $tbody.empty();
+                        $("#ProcessID").html(`<option value="0">Select</option>`)
+                        ProcessData = data;
+                        var options = `<option value="0">Select</option>`;
+                        data.forEach(item => {
+
+                            options += "<option value=" + item.proID + ">" + item.proName +"</option>";
+                            const statusBadge = item.isActive
+                                ? '<span class="badge bg-success">Active</span>'
+                                : '<span class="badge bg-secondary">Inactive</span>';
+
+                            $tbody.append(`
+                                <tr>
+                                    <td>${item.proName}</td>
+                                    <td hidden>${item.proID}</td>
+                                    <td>${statusBadge}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary edit_process">Edit</button>
+                                        <button class="btn btn-sm btn-danger delete_process">Delete</button>
+                                    </td>
+                                </tr>
+                            `);
+                        });
+                        $("#ProcessID").html(options)
+                    }
+                });
+            }
+
+            // CREATE
+            function createProcess() {
+                const data = {
+                    ProName: $('#txtProcessName').val().trim(),
+                    IsActive: $('#ddlProcessStatus').val() === "A"
+                };
+
+                if (!data.ProName) {
+                    alert("Enter Process Name");
+                    return;
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url:'@Url.Action("CREATEPROCESS", "Production")',
+                    contentType: "application/json",
+                    data: JSON.stringify(data),
+                    success: function (res) {
+                        if (res.success) {
+                            Notify("success", "Created Successfully", '')
+                            resetProcessForm();
+                            loadProcessData();
+                        }
+                    }
+                });
+            }
+
+            // UPDATE
+            function updateProcess() {
+                const data = {
+                    ProID: $('#Process_ID').val(),
+                    ProName: $('#txtProcessName').val().trim(),
+                    IsActive: $('#ddlProcessStatus').val() === "A"
+                };
+
+                if (!data.ProName) {
+                    alert("Enter Process Name");
+                    return;
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url:'@Url.Action("UPDATEPROCESS", "Production")',
+                    contentType: "application/json",
+                    data: JSON.stringify(data),
+                    success: function (res) {
+                        if (res.success) {
+                            Notify("success", "Updated Successfully", '')
+                            resetProcessForm();
+                            loadProcessData();
+                        }
+                    }
+                });
+            }
+
+            // EDIT
+            $(document).on('click', '.edit_process', function () {
+                const row = $(this).closest('tr');
+
+                $('#Process_ID').val(row.find('td:eq(1)').text());
+                $('#txtProcessName').val(row.find('td:eq(0)').text());
+
+                const isActive = row.find('.badge').text().includes("Active");
+                $('#ddlProcessStatus').val(isActive ? "A" : "I");
+                $("#create-uom-tab").click()
+            });
+
+            // DELETE
+            $(document).on('click', '.delete_process', function () {
+                const row = $(this).closest('tr');
+                const id = row.find('td:eq(1)').text();
+
+                if (!confirm("Delete this Process?")) return;
+
+                $.ajax({
+                    type: "POST",
+                    url:'@Url.Action("DELETEPROCESS", "Production")',
+                    contentType: "application/json",
+                    data: JSON.stringify({ ProID: id }),
+                    success: function (res) {
+                        if (res.success) {
+                            Notify("success","Deleted Successfully",'')
+                            loadProcessData();
+                        }
+                    }
+                });
+            });
+
+            // RESET
+            function resetProcessForm() {
+                $('#Process_ID').val('');
+                $('#txtProcessName').val('');
+                $('#ddlProcessStatus').val('A');
+            }
+        }
+          //Copy To
+          {
+              $(".copytobtn").click(function () {
+                  var objtype = $(this).attr("data-flag");
+                  var docentry = $("#DocumentEntry").val();
+                  if (docentry !== "" && objtype !== "") {
+                      sessionStorage.setItem("CopyTodData", `{"objtype":"${$("#doctype").val() }","docentry":"${docentry}"}`)
+                      switch (objtype) {
+                          case "JOBI":
+                              window.location.href = '@Url.Action("JobworkOut", "Jobwork")';
+                              break;
+                          default:
+                              break;
+                      }
+                  } else {
+                      Notify('error', 'Error To Copy','Please select the valid document.');
+                  }
+              });
+          }
+    });
+
+</script>

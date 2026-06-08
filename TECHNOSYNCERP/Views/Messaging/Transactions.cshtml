@@ -1,0 +1,556 @@
+﻿@using TECHNOSYNCERP.Models
+@model List<TransactionViewModel>
+@{
+    ViewData["Title"] = "Transactions Report";
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary">
+            <i class="bi bi-file-text-fill"></i> Transactions Report
+        </h2>
+    </div>
+    <!-- Filter Card -->
+    <div class="card shadow-lg border-0 mb-4">
+        <div class="card-header bg-gradient-primary text-white py-3">
+            <h5 class="mb-0">
+                <i class="bi bi-funnel-fill me-2"></i>Filter Report
+            </h5>
+        </div>
+        <div class="card-body bg-light">
+            <form method="post" id="filterForm">
+                <div class="row g-4">
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-calendar-check text-primary me-1"></i>From Date
+                        </label>
+                        <input type="date" name="FromDate" class="form-control form-control-lg shadow-sm"
+                               value="@(ViewBag.FromDate != null ? ((DateTime)ViewBag.FromDate).ToString("yyyy-MM-dd") : today)"
+                               required />
+                    </div>
+
+                    <div class="col-md-5">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-calendar-check text-danger me-1"></i>To Date
+                        </label>
+                        <input type="date" name="ToDate" class="form-control form-control-lg shadow-sm"
+                               value="@(ViewBag.ToDate != null ? ((DateTime)ViewBag.ToDate).ToString("yyyy-MM-dd") : today)"
+                               required />
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end gap-2">
+                        <button type="submit" class="btn btn-success btn-lg flex-grow-1 shadow-sm">
+                            <i class="bi bi-search me-2"></i>Search
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-lg shadow-sm" onclick="resetFilters()">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    @if (Model != null && Model.Count > 0)
+    {
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-gradient-dark text-white py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-bar-chart-fill me-2"></i>Report Results
+                    </h5>
+                    <span class="badge bg-light text-dark">
+                        <i class="bi bi-list-ul me-1"></i> @Model.Count Records Found
+                    </span>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <!-- Summary Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card border-0 bg-gradient-success text-white shadow-sm">
+                            <div class="card-body py-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small>Total Used Credits</small>
+                                        <h4 class="mb-0 fw-bold">@Model.Sum(x => x.Debits).ToString("N0")</h4>
+                                    </div>
+                                    <i class="bi bi-coin fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card border-0 bg-gradient-info text-white shadow-sm">
+                            <div class="card-body py-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small>Available Balance</small>
+                                        <h4 class="mb-0 fw-bold">@Model.Average(x => x.Balance).ToString("N0")</h4>
+                                    </div>
+                                    <i class="bi bi-pie-chart fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card border-0 bg-gradient-warning text-white shadow-sm">
+                            <div class="card-body py-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small>Users</small>
+                                        <h4 class="mb-0 fw-bold">@Model.Select(x => x.Username).Distinct().Count()</h4>
+                                    </div>
+                                    <i class="bi bi-people fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card border-0 bg-gradient-danger text-white shadow-sm">
+                            <div class="card-body py-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small>Date Range</small>
+                                        <h6 class="mb-0 fw-bold">
+                                            @Model.Min(x => x.CreateDate).ToString("dd/MM/yy") -
+                                            @Model.Max(x => x.CreateDate).ToString("dd/MM/yy")
+                                        </h6>
+                                    </div>
+                                    <i class="bi bi-calendar-range fs-1 opacity-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export Buttons Container -->
+                <div class="mb-3 d-flex justify-content-between align-items-center">
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-download me-1"></i> Export Options
+                        </button>
+                        <ul class="dropdown-menu shadow">
+                            <li><h6 class="dropdown-header">Export Formats</h6></li>
+                            <li><a class="dropdown-item" href="#" onclick="exportToExcel()"><i class="bi bi-file-excel me-2 text-success"></i>Excel</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="exportToPDF()"><i class="bi bi-file-pdf me-2 text-danger"></i>PDF</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <span class="badge bg-primary">
+                            <i class="bi bi-files me-1"></i> @Model?.Count records
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Transactions Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered align-middle" id="transactionsTable">
+                        <thead class="table-dark">
+                            <tr class="text-center">
+                                <th><i class="bi bi-tag me-1"></i>Plan</th>
+                                <th><i class="bi bi-menu-app me-1"></i>Menu</th>
+                                <th><i class="bi bi-coin me-1"></i>Credits</th>
+                                <th><i class="bi bi-wallet2 me-1"></i>Balance</th>
+                                <th><i class="bi bi-person me-1"></i>User</th>
+                                <th><i class="bi bi-calendar me-1"></i>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-info text-white">@item.PlanName</span>
+                                    </td>
+                                    <td>@item.MenuName</td>
+                                    <td class="@(item.Debits <= 0 ? "text-success" : "text-danger") fw-bold text-end">
+                                        <i class="bi bi-@(item.Debits <= 0 ? "plus" : "minus")-circle me-1"></i>
+                                        -@Math.Abs(item.Debits).ToString("N0")
+                                    </td>
+                                    <td class="text-primary fw-bold text-end">
+                                        <i class="bi bi-wallet me-1"></i> @item.Balance.ToString("N0")
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-person-circle me-1 text-secondary"></i> @item.Username
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-light text-dark">
+                                            <i class="bi bi-calendar-date me-1"></i> @item.CreateDate.ToString("dd-MMM-yyyy")
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-secondary">
+                            <tr>
+                                <td colspan="2" class="text-end fw-bold">Total:</td>
+                                <td class="fw-bold text-danger text-end">@Model.Sum(x => x.Debits).ToString("N0")</td>
+                                <td colspan="3"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else if (Model != null)
+    {
+        <div class="card shadow-lg border-0">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-inbox fs-1 text-muted"></i>
+                <h4 class="text-muted mt-3">No transactions found</h4>
+                <p class="text-muted">Try adjusting your filter criteria</p>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(45deg, #4e73df, #224abe);
+    }
+
+    .bg-gradient-dark {
+        background: linear-gradient(45deg, #5a5c69, #3a3b45);
+    }
+
+    .bg-gradient-success {
+        background: linear-gradient(45deg, #1cc88a, #169b6b);
+    }
+
+    .bg-gradient-info {
+        background: linear-gradient(45deg, #36b9cc, #258391);
+    }
+
+    .bg-gradient-warning {
+        background: linear-gradient(45deg, #f6c23e, #dda20a);
+    }
+
+    .bg-gradient-danger {
+        background: linear-gradient(45deg, #e74a3b, #be2617);
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(78, 115, 223, 0.05);
+        transition: background-color 0.3s ease;
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+    .card {
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .form-control-lg {
+        border-radius: 10px;
+    }
+</style>
+
+
+<script>
+    $(document).ready(function() {
+        // Initialize tooltips
+        $('[data-toggle="tooltip"]').tooltip();
+    });
+
+    // Common function to get table data
+    function getTableData() {
+        var headers = [];
+        var rows = [];
+
+        // Get headers
+        $('#transactionsTable thead tr th').each(function() {
+            headers.push($(this).text().trim());
+        });
+
+        // Get rows data
+        $('#transactionsTable tbody tr').each(function() {
+            var row = {};
+            $(this).find('td').each(function(index) {
+                var value = $(this).text().trim();
+                // Clean up the value (remove extra spaces, handle dashes)
+                if (value === '-' || value === '') {
+                    value = '';
+                }
+                row[headers[index]] = value;
+            });
+            rows.push(row);
+        });
+
+        return { headers, rows };
+    }
+
+    function resetFilters() {
+        var today = new Date().toISOString().split('T')[0];
+        document.querySelector('input[name="FromDate"]').value = today;
+        document.querySelector('input[name="ToDate"]').value = today;
+        document.getElementById('filterForm').submit();
+    }
+
+    // ==== PDF ====
+    function exportToPDF(title) {
+        if (!title) {
+            var fromDate = $('input[name="FromDate"]').val() || 'start';
+            var toDate = $('input[name="ToDate"]').val() || 'end';
+            title = `Transactions_Report_${fromDate}_to_${toDate}`;
+        }
+
+        const { headers, rows } = getTableData();
+        const { jsPDF } = window.jspdf;
+
+        // Calculate max text width for each column
+        const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+        const margin = 10;
+        doc.setFontSize(8);
+
+        const getTextWidth = (text) => doc.getTextWidth(text);
+
+        const columnWidths = headers.map((header, i) => {
+            let maxWidth = getTextWidth(header);
+            rows.forEach(row => {
+                const cellText = row[header] || '';
+                const w = getTextWidth(cellText);
+                if (w > maxWidth) maxWidth = w;
+            });
+            return maxWidth + 4; // add padding
+        });
+
+        // Calculate total width and adjust page width if needed
+        let totalWidth = columnWidths.reduce((a, b) => a + b, 0);
+        const pageWidth = Math.max(totalWidth + 2 * margin, 297); // A4 landscape min width
+        const pageHeight = 210;
+
+        const doc2 = new jsPDF({ orientation: "landscape", unit: "mm", format: [pageWidth, pageHeight] });
+        const date = new Date().toLocaleDateString();
+
+        // Add title and metadata
+        doc2.setFontSize(18).setTextColor(40, 40, 40);
+        doc2.text(title.replace(/_/g, ' '), margin, 20);
+
+        doc2.setFontSize(11).setTextColor(100, 100, 100);
+        doc2.text(`Generated on: ${date}`, margin, 28);
+
+        // Add summary stats if available
+        doc2.setFontSize(10).setTextColor(60, 60, 60);
+        var totalDebit = $('.bg-gradient-danger h4').first().text() || '0';
+        var totalCredit = $('.bg-gradient-success h4').first().text() || '0';
+        var netBalance = $('.bg-gradient-info h4').text() || '0';
+        doc2.text(`Total Debit: ${totalDebit} | Total Credit: ${totalCredit} | Net Balance: ${netBalance}`, margin, 35);
+
+        const data = rows.map(row => headers.map(header => row[header] || ''));
+
+        const columnStyles = {};
+        columnWidths.forEach((w, i) => columnStyles[i] = { cellWidth: w });
+
+        doc2.autoTable({
+            startY: 40,
+            head: [headers],
+            body: data,
+            theme: 'grid',
+            styles: {
+                fontSize: 8,
+                cellPadding: 2,
+                overflow: 'visible',
+                valign: 'middle'
+            },
+            headStyles: {
+                fillColor: [13, 110, 253],
+                textColor: [255, 255, 255],
+                fontStyle: 'bold',
+                halign: 'center',
+                overflow: 'visible'
+            },
+            bodyStyles: {
+                fillColor: [255, 255, 255],
+                textColor: [0, 0, 0]
+            },
+            columnStyles: columnStyles,
+            tableWidth: 'auto',
+            showHead: 'everyPage',
+            didDrawPage: function(data) {
+                // Add footer on each page
+                doc2.setFontSize(8).setTextColor(150, 150, 150);
+                doc2.text(
+                    `Page ${data.pageCount}`,
+                    doc2.internal.pageSize.width - margin,
+                    doc2.internal.pageSize.height - 5,
+                    { align: 'right' }
+                );
+            }
+        });
+
+        // Add footer with total records
+        var totalRecords = $('#transactionsTable tbody tr').length;
+        doc2.setFontSize(9).setTextColor(80, 80, 80);
+        doc2.text(`Total Records: ${totalRecords}`, margin, doc2.lastAutoTable.finalY + 10);
+
+        doc2.save(`${title}_${new Date().toISOString().slice(0, 10)}.pdf`);
+        showNotification('PDF downloaded successfully!', 'success');
+    }
+
+    // ==== Excel ====
+    function exportToExcel(title) {
+        if (!title) {
+            var fromDate = $('input[name="FromDate"]').val() || 'start';
+            var toDate = $('input[name="ToDate"]').val() || 'end';
+            title = `Transactions_Report_${fromDate}_to_${toDate}`;
+        }
+
+        const { headers, rows } = getTableData();
+
+        // Create summary data
+        var summaryData = [
+            ['TRANSACTIONS REPORT'],
+            [`Period: ${$('input[name="FromDate"]').val() || 'Start'} to ${$('input[name="ToDate"]').val() || 'End'}`],
+            [`Generated: ${new Date().toLocaleString()}`],
+            [],
+            ['SUMMARY STATISTICS'],
+            ['Description', 'Value'],
+            ['Total Debit (Dr)', $('.bg-gradient-danger h4').first().text() || '0'],
+            ['Total Credit (Cr)', $('.bg-gradient-success h4').first().text() || '0'],
+            ['Net Balance', $('.bg-gradient-info h4').text() || '0'],
+            ['Unique Users', $('.bg-gradient-warning h4').text() || '0'],
+            ['Total Records', $('#transactionsTable tbody tr').length],
+            [],
+            ['TRANSACTION DETAILS']
+        ];
+
+        // Combine summary and transaction data
+        const data = [
+            ...summaryData,
+            headers,
+            ...rows.map(row => headers.map(header => row[header] || ''))
+        ];
+
+        const ws = XLSX.utils.aoa_to_sheet(data);
+
+        // Style the worksheet
+        var wscols = headers.map(h => ({ wch: Math.max(h.length, 10) }));
+        ws['!cols'] = wscols;
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Transactions");
+
+        // Save with formatted filename
+        var filename = `${title}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+        XLSX.writeFile(wb, filename);
+
+        Notify('success','Excel downloaded successfully!', '');
+    }
+
+    // ==== Advanced Excel with multiple sheets ====
+    function exportToExcelAdvanced() {
+        var fromDate = $('input[name="FromDate"]').val() || 'start';
+        var toDate = $('input[name="ToDate"]').val() || 'end';
+        var title = `Transactions_Report_${fromDate}_to_${toDate}`;
+
+        const { headers, rows } = getTableData();
+        const wb = XLSX.utils.book_new();
+
+        // Summary Sheet
+        var summaryData = [
+            ['TRANSACTIONS REPORT'],
+            [`Period: ${fromDate} to ${toDate}`],
+            [`Generated: ${new Date().toLocaleString()}`],
+            [],
+            ['SUMMARY STATISTICS'],
+            ['Metric', 'Value'],
+            ['Total Debit (Dr)', $('.bg-gradient-danger h4').first().text() || '0'],
+            ['Total Credit (Cr)', $('.bg-gradient-success h4').first().text() || '0'],
+            ['Net Balance', $('.bg-gradient-info h4').text() || '0'],
+            ['Unique Users', $('.bg-gradient-warning h4').text() || '0'],
+            ['Average Balance', $('.bg-gradient-info h4').last().text() || '0'],
+            ['Total Records', $('#transactionsTable tbody tr').length]
+        ];
+        var wsSummary = XLSX.utils.aoa_to_sheet(summaryData);
+        XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
+
+        // Transactions Sheet
+        const transactionData = [
+            headers,
+            ...rows.map(row => headers.map(header => row[header] || ''))
+        ];
+        var wsTransactions = XLSX.utils.aoa_to_sheet(transactionData);
+
+        // Auto-size columns
+        var wscols = headers.map(h => ({ wch: Math.max(h.length, 12) }));
+        wsTransactions['!cols'] = wscols;
+
+        XLSX.utils.book_append_sheet(wb, wsTransactions, 'Transactions');
+
+        // Save file
+        XLSX.writeFile(wb, `${title}_Advanced_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        Notify('success','Advanced Excel downloaded successfully!', '');
+    }
+
+    // ==== CSV Export ====
+    function exportToCSV() {
+        var fromDate = $('input[name="FromDate"]').val() || 'start';
+        var toDate = $('input[name="ToDate"]').val() || 'end';
+        var title = `Transactions_Report_${fromDate}_to_${toDate}`;
+
+        const { headers, rows } = getTableData();
+
+        var csvContent = headers.join(',') + '\n';
+
+        rows.forEach(row => {
+            var rowData = headers.map(header => {
+                var value = row[header] || '';
+                // Escape quotes and wrap in quotes if contains comma
+                if (value.includes(',') || value.includes('"') || value.includes('\n')) {
+                    value = value.replace(/"/g, '""');
+                    value = `"${value}"`;
+                }
+                return value;
+            });
+            csvContent += rowData.join(',') + '\n';
+        });
+
+        var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        var link = document.createElement('a');
+        var url = URL.createObjectURL(blob);
+
+        link.setAttribute('href', url);
+        link.setAttribute('download', `${title}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        Notify('success','CSV downloaded successfully!', '');
+    }
+
+    // Form validation
+    $('#filterForm').on('submit', function(e) {
+        var fromDate = new Date($('input[name="FromDate"]').val());
+        var toDate = new Date($('input[name="ToDate"]').val());
+
+        if (toDate < fromDate) {
+            e.preventDefault();
+            Notify('error','To Date cannot be earlier than From Date', '');
+        }
+    });
+
+    // Loading state for export buttons
+    $('.dropdown-item').on('click', function() {
+        var $this = $(this);
+        var originalText = $this.html();
+        $this.html('<span class="spinner-border spinner-border-sm me-2"></span>Exporting...');
+
+        setTimeout(function() {
+            $this.html(originalText);
+        }, 1000);
+    });
+</script>
